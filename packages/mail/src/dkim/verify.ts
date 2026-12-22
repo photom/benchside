@@ -29,12 +29,7 @@ import { parseTagList } from '../shared/tag-list.ts';
 
 export type DkimResult = 'pass' | 'fail' | 'temperror' | 'permerror' | 'not-evaluated';
 export type DkimNotEvaluatedReason =
-  | 'no-body'
-  | 'offline'
-  | 'sensitive-query-blocked'
-  | 'limit'
-  | 'timeout'
-  | 'internal-error';
+  'no-body' | 'offline' | 'sensitive-query-blocked' | 'limit' | 'timeout' | 'internal-error';
 
 export interface DkimTrace {
   /** Parsed tags in order (DKIM-16). */

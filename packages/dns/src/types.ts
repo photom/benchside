@@ -2,13 +2,7 @@
 export type DnsType = 'TXT' | 'A' | 'AAAA' | 'MX' | 'PTR';
 
 export type Rcode =
-  | 'NOERROR'
-  | 'NXDOMAIN'
-  | 'SERVFAIL'
-  | 'TIMEOUT'
-  | 'BUDGET'
-  | 'BLOCKED'
-  | 'OFFLINE';
+  'NOERROR' | 'NXDOMAIN' | 'SERVFAIL' | 'TIMEOUT' | 'BUDGET' | 'BLOCKED' | 'OFFLINE';
 
 export interface DnsQuery {
   readonly name: string;
