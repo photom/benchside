@@ -12,14 +12,7 @@ import { expandMacro, type MacroEnv, type MacroString, parseMacroString } from '
 import { isSpfDomain, parseRecord, type Qualifier, type Term } from './record.ts';
 
 export type SpfResult =
-  | 'none'
-  | 'neutral'
-  | 'pass'
-  | 'fail'
-  | 'softfail'
-  | 'temperror'
-  | 'permerror'
-  | 'not-evaluated';
+  'none' | 'neutral' | 'pass' | 'fail' | 'softfail' | 'temperror' | 'permerror' | 'not-evaluated';
 export type SpfNotEvaluatedReason =
   | 'missing-delivery-detail'
   | 'offline'
