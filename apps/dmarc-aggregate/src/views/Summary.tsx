@@ -29,7 +29,7 @@ export function Summary({ view, partial }: { view: View; partial: string | null 
       {partial && <p class="partial">{partial}</p>}
       <dl class="tiles">
         {tiles.map(([k, v]) => (
-          <div key={k}>
+          <div key={k} class="tile">
             <dt>{k}</dt>
             <dd>{v}</dd>
           </div>

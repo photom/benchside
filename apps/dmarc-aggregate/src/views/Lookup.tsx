@@ -15,7 +15,7 @@ export function Lookup({
   onChange: (on: boolean, provider: LookupProvider) => void;
 }) {
   return (
-    <div class="lookup">
+    <div class="lookup card">
       <label>
         <input
           type="checkbox"

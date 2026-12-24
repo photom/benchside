@@ -54,6 +54,13 @@ describe('PDF app', () => {
     );
   });
 
+  it('SITE-12: given the page, when a PDF is chosen, then its name replaces the prompt', async () => {
+    mount();
+    expect(root.querySelector('.drop')?.textContent).toBe('Drop a PDF here Choose a file');
+    await choose(simplePdf().bytes());
+    expect(root.querySelector('.drop')?.textContent).toBe('doc.pdf Open another file');
+  });
+
   it('REQ-PDF-002: given a PDF, when chosen, then the summary and the objects show its structure', async () => {
     mount();
     const b = simplePdf();

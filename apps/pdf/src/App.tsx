@@ -44,7 +44,8 @@ export function App({ host }: { host: PdfHost }) {
         privacy="Your file stays in this browser. This page cannot connect anywhere."
       />
       <DropZone
-        label="Drop a PDF here, or choose one:"
+        icon="pdf"
+        prompt="Drop a PDF here"
         accept=".pdf,application/pdf"
         onFile={(file) => void analyze(file)}
       />

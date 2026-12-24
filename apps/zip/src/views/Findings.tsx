@@ -1,8 +1,7 @@
-import type { Category, Finding } from '@benchside/zip';
+import { Finding } from '@benchside/ui';
+import type { Category, Finding as FindingData } from '@benchside/zip';
 import { offset } from './format.ts';
 import type { HexTarget } from './HexView.tsx';
-
-const SEVERITY = { error: 'Error', warning: 'Warning', info: 'Info' } as const;
 
 // REP-10: the order answers "should I worry?" first.
 const GROUPS: readonly { category: Category; title: string }[] = [
@@ -17,13 +16,13 @@ export function Findings({
   targetOf,
   onBytes,
 }: {
-  findings: readonly Finding[];
+  findings: readonly FindingData[];
   onEntry: (index: number) => void;
   /** HEX-1: the region to show for a finding, or null when no region holds its offset. */
-  targetOf: (finding: Finding) => HexTarget | null;
+  targetOf: (finding: FindingData) => HexTarget | null;
   onBytes: (target: HexTarget) => void;
 }) {
-  const Offset = ({ finding, at }: { finding: Finding; at: number }) => {
+  const Offset = ({ finding, at }: { finding: FindingData; at: number }) => {
     const target = targetOf(finding);
     if (!target) return <> · offset {offset(at)}</>;
     return (
@@ -45,10 +44,10 @@ export function Findings({
         return (
           <section key={category} aria-label={title}>
             <h3>{`${title} (${list.length})`}</h3>
-            <ul>
+            <ul class="findings">
               {list.map((f, i) => (
-                <li key={i} class="finding" data-severity={f.severity}>
-                  <strong>{SEVERITY[f.severity]}</strong> {f.message} <code>{f.id}</code>
+                <Finding key={i} severity={f.severity}>
+                  {f.message} <code>{f.id}</code>
                   {f.section && <> · APPNOTE {f.section}</>}
                   {f.offset !== undefined && <Offset finding={f} at={f.offset} />}
                   {f.entry !== undefined && (
@@ -59,7 +58,7 @@ export function Findings({
                       </button>
                     </>
                   )}
-                </li>
+                </Finding>
               ))}
             </ul>
           </section>

@@ -1,4 +1,4 @@
-/* DMARC-only styles. Shared look: @benchside/ui/theme.css (0018). */
+/* DMARC-only styles. Shared look: @benchside/ui/theme.css (0018, 0020). */
 
 /* Path colors per theme (ui.md, Color). SVG gets classes, never style attributes (CSP). */
 :root {
@@ -20,8 +20,18 @@
 }
 
 .drop p {
-  flex-basis: 100%;
   margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  justify-content: center;
+}
+
+.actions > * {
+  min-height: 2.75rem;
 }
 
 /* Sticky while a job runs, so users far down the page see that results are partial. */
@@ -46,7 +56,7 @@
 }
 
 .bar .fill {
-  background: var(--path-direct);
+  background: var(--accent);
   height: 100%;
 }
 
@@ -56,20 +66,17 @@
   }
 }
 
-.tiles {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+.tile dt {
+  font-size: var(--text-s);
 }
 
-.tiles dt {
-  color: var(--muted);
-}
-
-.tiles dd {
+.tile dd {
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
-  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: var(--space-1);
 }
 
 .num {
@@ -87,7 +94,11 @@ tr[data-severity="error"] td:first-child {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-  margin: var(--space-4) 0;
+}
+
+/* The row's gap spaces them, not the card's stack. */
+.filters > * {
+  margin: 0;
 }
 
 .filters fieldset {
@@ -147,8 +158,13 @@ tr.detail td {
 /* minmax(0, ...): a shown table view scrolls in its own area instead of widening the column (SITE-9). */
 .charts {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--space-4);
+}
+
+.charts > .card {
+  margin: 0;
 }
 
 @media (min-width: 48rem) {
@@ -235,7 +251,7 @@ tr.detail td {
 
 .end {
   fill: var(--ink);
-  stroke: var(--surface);
+  stroke: var(--ground);
   stroke-width: 2;
 }
 
@@ -263,8 +279,8 @@ g[role="button"] {
 }
 
 .tooltip rect {
-  fill: var(--surface);
-  stroke: var(--line);
+  fill: var(--ground);
+  stroke: var(--border);
 }
 
 .chart svg .tooltip text {
