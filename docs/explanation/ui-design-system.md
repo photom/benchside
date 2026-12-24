@@ -102,7 +102,7 @@ flowchart TD
 
 - The tool's name is the link; the sentence and the facts stay plain, selectable text.
 - The drawing is decoration. It hides under 60 rem.
-- Home has no script; it links `theme.css` from its HTML and holds its icons inline.
+- Home has no script. Its `style.css` imports `theme.css`, and its HTML holds the icons inline.
 
 ## How changes are checked
 

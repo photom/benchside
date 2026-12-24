@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { Window } from 'happy-dom';
+import { createServer } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { ICONS } from '../../packages/ui/src/icons.ts';
 
@@ -59,5 +60,33 @@ describe('Home (SITE-3)', () => {
   it('SITE-8: given home, when read, then it has one h1, no script, and no style attribute', () => {
     expect(document.querySelectorAll('h1')).toHaveLength(1);
     expect(document.querySelectorAll('script, style, [style]')).toHaveLength(0);
+  });
+
+  // The dev server answers an unknown address with the page itself and status 200.
+  it('SITE-8: given home on the dev server, when its stylesheets load, then they are CSS and hold the shared theme', async () => {
+    const server = await createServer({
+      root: 'apps/home',
+      logLevel: 'silent',
+      server: { host: '127.0.0.1', port: 0 },
+    });
+    try {
+      await server.listen();
+      const page = server.resolvedUrls?.local[0] ?? '';
+      const html = await (await fetch(page)).text();
+      const links = new window.DOMParser()
+        .parseFromString(html, 'text/html')
+        .querySelectorAll('link[rel="stylesheet"]');
+      const sheets = await Promise.all(
+        [...links].map(async (link) => {
+          const url = new URL(link.getAttribute('href') ?? '', page);
+          const response = await fetch(url, { headers: { accept: 'text/css,*/*;q=0.1' } });
+          return { type: response.headers.get('content-type'), css: await response.text() };
+        }),
+      );
+      expect(sheets.map((s) => s.type)).toEqual(sheets.map(() => 'text/css'));
+      expect(sheets.map((s) => s.css).join('\n')).toContain('--surface-raised:');
+    } finally {
+      await server.close();
+    }
   });
 });

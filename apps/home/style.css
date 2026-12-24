@@ -1,4 +1,6 @@
 /* Home-only styles. Shared look: packages/ui/src/theme.css (0018, 0020). */
+/* Imported here, not linked from index.html: the dev server does not resolve a package name in a link. */
+@import "@benchside/ui/theme.css";
 
 .site-bar {
   align-items: center;
