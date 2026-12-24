@@ -11,7 +11,7 @@ flowchart TD
     App --> host[worker/host.ts]
     host <-->|postMessage| worker[worker/worker.ts]
     worker --> chain["worker/chain.ts<br/>open file + nested chain"]
-    App --> ui["@benchside/ui<br/>DropZone"]
+    App --> ui["@benchside/ui<br/>DropZone, Finding"]
   end
   subgraph pkg ["@benchside/zip — no DOM"]
     analyze[analyze.ts] --> endr[end-records.ts]

@@ -28,7 +28,7 @@ This documentation follows the [Diátaxis](https://diataxis.fr/) framework. Each
 - [Privacy model](explanation/privacy-model.md) — what stays on your machine, and what does not
 - [Architecture](explanation/architecture.md) — apps, packages, build, deploy, and tests
 - [UI design system](explanation/ui-design-system.md) — tokens, shared parts, the app header, and the home page
-- [Mock-up: modern look](explanation/ui-mockups/modern-look.html) — a proposed new look for home and the mail results; download it and open it in a browser
+- [Mock-up: modern look](explanation/ui-mockups/modern-look.html) — the mock-up behind the current look ([0020](explanation/decisions/0020-modern-look.md)); download it and open it in a browser
 - [Mail analyzer architecture](explanation/mail-architecture.md) — modules, data flow, and key types
 - [Mail analyzer detailed design](explanation/mail-detailed-design.md) — files, interfaces, worker protocol, DNS composition
 - [Mail analyzer module design](explanation/mail-design/) — internals of each module

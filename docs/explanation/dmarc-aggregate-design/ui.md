@@ -40,7 +40,7 @@ flowchart TD
 | "Add files" | A file picker with several files at once |
 | "Add folder" | A folder picker (`webkitdirectory`) |
 | "Clear" | Stops running jobs and empties the batch (PRG-3) |
-| Accepted kinds | The drop area says: "XML, .gz, .zip, .tar, .tar.gz, or a folder of them. Aggregate reports only." |
+| Accepted kinds | Under the prompt "Drop files or folders here", the drop area says: "XML, .gz, .zip, .tar, .tar.gz, or a folder of them. Aggregate reports only." |
 
 ## Progress
 
@@ -90,19 +90,20 @@ Days with no reports show a gap in the columns and the line, never a zero (CMB-1
 | Series 1, blue | `#2a78d6` | `#3987e5` | `direct` |
 | Series 2, orange | `#eb6834` | `#d95926` | `forwarded` |
 | Series 3, aqua | `#1baf7a` | `#199e70` | `other` |
-| Status good | `#0ca30c` | `#0ca30c` | DMARC pass, status `clear` |
-| Status warning | `#fab219` | `#fab219` | Status `add-dkim`, `check-forwarded` |
-| Status critical | `#d03b3b` | `#d03b3b` | DMARC fail, status `fix-direct` |
-| Primary ink | `#0b0b0b` | `#f0efec` | Pass rate line, text |
-| Chart surface | `#fcfcfb` | `#1a1a19` | Chart background |
+| Status good | `#0a6e2c` | `#5fd08a` | DMARC pass, status `clear` |
+| Status warning | `#865300` | `#f3bd4f` | Status `add-dkim`, `check-forwarded` |
+| Status critical | `#b3261e` | `#ff938a` | DMARC fail, status `fix-direct` |
+| Primary ink | `#12161c` | `#eceff4` | Pass rate line, text |
+| Chart surface | `#ffffff` | `#1a1e25` | Chart background: the card (`--ground`) |
 
 - The three path colors passed the palette validator in both modes, all pairs (worst CVD ΔE 9.2 light, 9.4 dark). In dark mode the worst tritan pair is ΔE 4.0 (aqua and orange), so the legend, the direct labels, and the 2 px gaps carry identity too.
-- Aqua is below 3:1 on the light surface. The rule that follows: every path also has a direct label or a legend entry in text, and every chart has a table view.
+- These figures were measured again on the card colors of [0020](../decisions/0020-modern-look.md) and did not change.
+- Aqua is below 3:1 on the light surface (2.8:1). The rule that follows: every path also has a direct label or a legend entry in text, and every chart has a table view.
 - A path keeps its color in every chart. A cause bar takes the color of its path. Filtering never repaints a path.
 - Status colors always come with an icon and a word ("Pass", "Fail", "Fix direct sources first"). Color never carries a state alone.
 - The pass rate line is drawn in primary ink, because it is not a path.
 - The path colors live in CSS custom properties in the app's `style.css`. Ink, surface, line, and status colors come from the shared theme ([UI design system](../ui-design-system.md)). Both are set per theme with `prefers-color-scheme`. SVG elements get classes, never string `style` attributes (CSP).
-- Status words and icons use the status ink tokens (`--warning-ink` and the others), which reach 4.5:1 on the surface. The fills above are for marks beside words.
+- Status words and icons use the status ink tokens (`--warning-ink` and the others), which reach 4.5:1 on the card.
 
 ## Marks
 
@@ -200,11 +201,12 @@ flowchart LR
 | Choice | Why |
 |---|---|
 | Hand-written SVG in Preact, no chart library | Five simple forms; CLAUDE.md keeps runtime dependencies to a minimum |
-| The `viewBox` is as wide as the figure, from 240 to 640 units, so one unit is one pixel; a figure under 240 px (a page under about 272 px) scales the drawing down | SITE-11: text stays 12 px on a phone instead of shrinking with a 640-unit drawing scaled down. Without layout (tests), the width is 640 |
+| The `viewBox` is as wide as the figure, from 240 to 640 units, so one unit is one pixel; a figure under 240 px (a page under about 306 px) scales the drawing down | SITE-11: text stays 12 px on a phone instead of shrinking with a 640-unit drawing scaled down. Without layout (tests), the width is 640 |
 | The chart lays out again at once when its figure narrows, but only after it widens by 24 px | A page scrollbar that comes and goes with the chart's height cannot make the layout flip back and forth |
 | A figure is never wider than 40 rem (640 px) | Scaled up, 12-unit text would grow past body text (seen on the full-width reporter chart) |
 | Cause and reporter labels and tooltip lines wrap to the width at ordinary spaces (never at a no-break space); a word wider than a line, such as a domain, is cut between user-perceived characters and its pieces join with no space; rows grow to fit | SITE-11: no label reaches past the chart's edge |
 | Text widths are measured with a canvas in the page font, bold where the label is drawn bold, and cached; without a canvas (tests), 7.5 units per character, 12 for CJK, full-width forms, and emoji | Capitals and CJK draw wider than an average letter; an estimate let them spill past the edge |
+| Each chart sits in a card. The card is outside the figure, so its padding is not part of the measured width | The figure's width is the drawing's width (SITE-11) |
 | Each table view sits in a `TableScroll` | SITE-9: a wide table scrolls in its own area |
 | The tooltip is an SVG group placed with `x` and `y` attributes | The CSP forbids `style` attributes; positions need none |
 | Clickable parts are `g` elements with `role="button"`, `tabindex="0"`, and an accessible name | Keyboard and screen reader users reach every part (Accessibility) |

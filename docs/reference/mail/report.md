@@ -289,6 +289,18 @@ One `HeaderEntry` per header field, in message order.
 | SUM-4 | DMARC | One line per selected mode, in the order `rfc9989`, `rfc7489`, each with its `mode`: the mode's result, its `reason`, and `disposition` when the result is `pass` or `fail`. Input over 50 MiB: one `not-evaluated` line per selected mode with `invalid-input` |
 | SUM-5 | ARC | The chain result ([ARC-11](arc.md#signatures)) and its `reason`; `counts` has `sets`, the number of instances, when there is at least one. Input over 50 MiB: `not-evaluated` with `invalid-input` |
 
+## Results page
+
+How the page shows a report. Why: [REQ-SITE-002](../../explanation/requirements/REQ-SITE-002-answer-first.md), [REQ-MAIL-002](../../explanation/requirements/REQ-MAIL-002-explain-results.md).
+
+| ID | Rule |
+|---|---|
+| PAGE-1 | The results start with one tile per summary line, in the order of `summary`. A tile shows the method (and mode), the result in words, and one line of detail: the `reason`, then the disposition, then the counts, separated by "; ". A result word is never split across lines. The method is a link to its section when the page has that section. |
+| PAGE-2 | Under the tiles come the findings of severity `error`, in this order: SPF MAIL FROM, SPF HELO, each DKIM signature, each DMARC mode, ARC, then the report's own findings. Each starts with where it belongs, for example "DKIM signature 2 (example.com):". The report's own findings have no such start. At most 5 are shown; a line then says how many more the sections hold. |
+| PAGE-3 | A section list links to every section of the page, in page order, by its name in PAGE-4. A section that is not shown has no link. |
+| PAGE-4 | The sections, in order: Delivery details, Receiver results, SPF, DKIM (with at least one signature), DMARC (RFC 9989) and DMARC (RFC 7489) when that mode is selected, ARC (unless the result is `none`), Notes (with at least one finding not tied to a receiver result), Header fields, DNS queries (with at least one query), References. |
+| PAGE-5 | A result with a color also has an icon and its word. `pass` is good; `fail` and `permerror` are critical; `softfail` and `temperror` are warnings; every other result is neutral. |
+
 ## Export
 
 | ID | Rule |

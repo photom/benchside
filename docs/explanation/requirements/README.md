@@ -21,6 +21,7 @@ flowchart LR
 | ID | Title | Status |
 |---|---|---|
 | [REQ-SITE-001](REQ-SITE-001-one-look.md) | One readable, accessible look across the tools | Accepted |
+| [REQ-SITE-002](REQ-SITE-002-answer-first.md) | A clear, modern look that puts the answer first | Accepted |
 
 ## Mail analyzer
 
