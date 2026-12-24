@@ -83,7 +83,8 @@ describe('Chart text on a phone (SITE-11)', () => {
       const main = document.createElement('main');
       root = main;
       document.body.append(main);
-      render(chart, main);
+      // In a card, as on the page: its padding takes width from the chart (0020).
+      render(h('div', { class: 'card' }, chart), main);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const svg = main.querySelector('svg[role="graphics-document"]') as SVGSVGElement;
       const box = svg.getBoundingClientRect();
