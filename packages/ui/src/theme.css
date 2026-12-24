@@ -1,35 +1,49 @@
 /*
- * The shared look of every benchside app (0018, docs/explanation/ui-design-system.md).
+ * The shared look of every benchside app (0018, 0020, docs/explanation/ui-design-system.md).
  * Apps import this first, then their own style.css. Classes only: the CSP blocks style attributes.
  */
 
-/* Tokens. Contrast on --surface is noted where text uses the color. */
+/* Tokens. theme.test.ts checks the contrast of each text and border color on each surface (SITE-5). */
 :root {
   color-scheme: light dark;
 
-  --surface: #fcfcfb;
+  --surface: #f5f6f8;
   --surface-raised: #ffffff;
-  --surface-sunken: #f1f1ee;
-  --ink: #0b0b0b; /* 19.2:1 */
-  --muted: #5c5c58; /* 6.5:1 */
-  --line: #d8d8d4; /* dividers only */
-  --border: #8a8a85; /* controls, 3.4:1 */
-  --accent: #1d5fb0; /* links, focus, 6.2:1 */
+  --surface-sunken: #eceef2;
+  /* What a part sits on: the page here, the card inside a card. */
+  --ground: var(--surface);
+  --ink: #12161c;
+  --muted: #525a67;
+  --line: #dfe3e9; /* dividers and card edges only */
+  --border: #7f8896; /* controls */
 
-  /* Status fills: borders and marks, always beside words. */
-  --good: #0ca30c;
+  --accent: #2148c7; /* links, focus, main button */
+  --accent-hover: #1a3aa3;
+  --on-accent: #ffffff;
+  --accent-soft: #e9eefc;
+
+  /* The mat: the surface a file is laid on. Home hero; as a tint, the drop zone. */
+  --mat: #1d3fae;
+  --on-mat: #ffffff;
+  --mat-grid: rgb(255 255 255 / 9%);
+  --drop-grid: rgb(33 72 199 / 9%);
+
+  /* Status marks, always beside words. */
   --warning: #fab219;
-  --critical: #d03b3b;
   /* Status text and icons. */
-  --good-ink: #0a7d0a; /* 5.2:1 */
-  --warning-ink: #9a6700; /* 4.7:1 */
-  --critical-ink: #b42d2d; /* 6.1:1 */
+  --good-ink: #0a6e2c;
+  --warning-ink: #865300;
+  --critical-ink: #b3261e;
+  /* Status tints: tiles and findings. */
+  --good-soft: #e5f4ea;
+  --warning-soft: #fdf1dc;
+  --critical-soft: #fdeae8;
 
   --font: system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --text-s: 0.875rem;
   --text-l: 1.25rem;
-  --text-xl: 1.75rem;
+  --text-xl: 1.375rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -37,25 +51,38 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
+  --space-7: 3rem;
 
-  --radius-s: 0.25rem;
-  --radius-m: 0.5rem;
+  --radius-s: 0.5rem;
+  --radius-m: 0.875rem;
+  --shadow: 0 1px 2px rgb(18 22 28 / 6%);
+  --shadow-lift: 0 8px 24px rgb(18 22 28 / 12%);
   --page: 72rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface: #1a1a19;
-    --surface-raised: #232322;
-    --surface-sunken: #141413;
-    --ink: #f0efec; /* 15.2:1 */
-    --muted: #a8a8a3; /* 7.3:1 */
-    --line: #3a3a37;
-    --border: #6e6e69; /* 3.4:1 */
-    --accent: #7db3f2; /* 8.0:1 */
-    --good-ink: #4cc94c;
-    --warning-ink: #fab219;
-    --critical-ink: #f07a7a;
+    --surface: #111419;
+    --surface-raised: #1a1e25;
+    --surface-sunken: #0b0d11;
+    --ink: #eceff4;
+    --muted: #a3acba;
+    --line: #2b313b;
+    --border: #6b7585;
+    --accent: #93b0ff;
+    --accent-hover: #b3c7ff;
+    --on-accent: #0b1230;
+    --accent-soft: #1b2540;
+    --mat: #172a63;
+    --drop-grid: rgb(147 176 255 / 8%);
+    --good-ink: #5fd08a;
+    --warning-ink: #f3bd4f;
+    --critical-ink: #ff938a;
+    --good-soft: #14291d;
+    --warning-soft: #2e2413;
+    --critical-soft: #351b1a;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow-lift: 0 8px 24px rgb(0 0 0 / 50%);
   }
 }
 
@@ -66,37 +93,42 @@ body {
   font-family: var(--font);
   line-height: 1.5;
   margin: 0;
+  /* Breaks a token wider than its box; table cells still size to whole words (SITE-9). */
+  overflow-wrap: break-word;
 }
 
 main {
   box-sizing: border-box;
   margin: 0 auto;
   max-width: var(--page);
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  padding: var(--space-5) var(--space-6) var(--space-7);
 }
 
 @media (max-width: 40rem) {
   main {
-    padding: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-6);
   }
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5 {
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: var(--text-xl);
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  font-weight: 680;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
 h2 {
-  border-top: 1px solid var(--line);
   font-size: var(--text-l);
-  margin: var(--space-6) 0 var(--space-3);
-  padding-top: var(--space-4);
+  margin: 0 0 var(--space-3);
 }
 
 h3 {
@@ -106,6 +138,7 @@ h3 {
 
 a {
   color: var(--accent);
+  text-underline-offset: 0.2em;
 }
 
 :focus-visible {
@@ -125,8 +158,103 @@ pre {
   border-radius: var(--radius-s);
   overflow-x: auto;
   overflow-wrap: anywhere;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   white-space: pre-wrap;
+}
+
+/* Icon: decoration in the text color (SITE-13). */
+.icon {
+  fill: none;
+  flex: none;
+  height: 1.25rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  width: 1.25rem;
+}
+
+/* Cards: every section of a page, and .card for a part nested deeper (0020). */
+main > section:not(.drop),
+.card {
+  --ground: var(--surface-raised);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow);
+  box-sizing: border-box;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-5);
+}
+
+@media (max-width: 40rem) {
+  main > section:not(.drop),
+  .card {
+    padding: var(--space-4);
+  }
+}
+
+/* Children stack with one space between them. :where() keeps this weaker than any part's own rule. */
+:where(main > section:not(.drop), .card, .item) > * {
+  margin-block: 0;
+}
+
+:where(main > section:not(.drop), .card, .item) > * + :where(:not(button)) {
+  margin-top: var(--space-4);
+}
+
+main > section:not(.drop) > :first-child,
+.card > :first-child,
+.item > :first-child {
+  margin-top: 0;
+}
+
+main > section:not(.drop) > :last-child,
+.card > :last-child,
+.item > :last-child {
+  margin-bottom: 0;
+}
+
+main > section > details:not(:first-child),
+.card > details:not(:first-child),
+.item > details:not(:first-child) {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+
+/* One of several results in a card. */
+.item + .item {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+/* Tiles: the headline answers of a page. */
+.tiles {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  list-style: none;
+  padding: 0;
+}
+
+.tile {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-s);
+  overflow-wrap: anywhere;
+  padding: var(--space-4);
+}
+
+.tile .word {
+  align-items: center;
+  display: flex;
+  font-size: var(--text-xl);
+  font-weight: 680;
+  gap: var(--space-2);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  /* Whole words: a tile is at least as wide as the longest result word at this size. */
+  overflow-wrap: normal;
 }
 
 .note {
@@ -151,12 +279,23 @@ pre {
   margin-bottom: var(--space-5);
 }
 
-.app-header .home {
-  color: var(--muted);
-  font-size: var(--text-s);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+.app-header p {
+  margin: var(--space-2) 0 0;
+}
+
+.brand {
+  align-items: center;
+  color: var(--ink);
+  display: inline-flex;
+  font-weight: 650;
+  gap: var(--space-2);
+  letter-spacing: -0.01em;
+  min-height: 1.75rem;
   text-decoration: none;
+}
+
+.app-header .home {
+  margin-bottom: var(--space-4);
 }
 
 .app-header .home:hover {
@@ -164,9 +303,21 @@ pre {
   text-decoration: underline;
 }
 
+.brand .icon {
+  color: var(--accent);
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
 .app-header .privacy {
+  align-items: flex-start;
   color: var(--muted);
-  margin: var(--space-1) 0 0;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.privacy > .icon {
+  margin-top: 0.125rem;
 }
 
 /* Controls. Targets are at least 24 px tall (WCAG 2.2, 2.5.8). */
@@ -180,7 +331,7 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
   font: inherit;
   font-size: var(--text-s);
-  font-weight: normal;
+  font-weight: 550;
   line-height: 1.25;
   min-height: 1.75rem;
   padding: var(--space-1) var(--space-3);
@@ -205,15 +356,35 @@ input[type="file"]::file-selector-button {
   margin-right: var(--space-2);
 }
 
-/* A label styled as a button (it wraps a file input): center its text like a button. */
+/* A label styled as a button (it wraps a file input), or the button drawn inside a drop zone. */
 .button {
   align-items: center;
   box-sizing: border-box;
   display: inline-flex;
+  flex: none;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding-inline: var(--space-4);
 }
 
-/* The input stays focusable for Tab; the label shows its focus (SITE-6). */
-.button input[type="file"] {
+/* The page's first action. */
+.button.main {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  font-size: 1rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-5);
+}
+
+.button.main:hover {
+  background: var(--accent-hover);
+  border-color: transparent;
+}
+
+/* The input stays focusable for Tab; the button drawn for it shows its focus (SITE-6). */
+.button input[type="file"],
+.drop > input[type="file"] {
   clip-path: inset(50%);
   height: 1px;
   overflow: hidden;
@@ -222,7 +393,8 @@ input[type="file"]::file-selector-button {
   width: 1px;
 }
 
-.button:has(input:focus-visible) {
+.button:has(input:focus-visible),
+.drop:has(> input:focus-visible) > .button {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -258,7 +430,7 @@ input[type="radio"] {
 
 fieldset {
   border: 1px solid var(--line);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-s);
   margin: 0 0 var(--space-4);
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
@@ -270,26 +442,88 @@ legend {
 }
 
 summary {
+  color: var(--muted);
   cursor: pointer;
+  font-size: var(--text-s);
+  font-weight: 550;
+  min-height: 1.5rem;
 }
 
-/* Drop zone: DropZone and the DMARC Input. */
+summary:hover {
+  color: var(--accent);
+}
+
+details > :not(summary) {
+  margin-block: var(--space-3) 0;
+}
+
+/* Drop zone: DropZone and the DMARC Input. The mat, in a quiet tint. */
 .drop {
   align-items: center;
-  border: 2px dashed var(--border);
+  background-color: var(--accent-soft);
+  background-image:
+    linear-gradient(var(--drop-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--drop-grid) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  border: 2px dashed var(--accent);
   border-radius: var(--radius-m);
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  flex-direction: column;
+  gap: var(--space-3);
   justify-content: center;
   margin-block: 0 var(--space-4);
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-6) var(--space-4);
   text-align: center;
 }
 
+.drop > .icon {
+  color: var(--accent);
+  height: 3rem;
+  stroke-width: 1.25;
+  width: 3rem;
+}
+
+.drop .prompt {
+  font-size: var(--text-l);
+  font-weight: 600;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+label.drop {
+  cursor: pointer;
+  min-height: 16rem;
+}
+
+/* A file is chosen: one row, its name and the next choice (SITE-12). */
+.drop[data-chosen="true"] {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: var(--space-3) var(--space-5);
+  text-align: left;
+}
+
+.drop[data-chosen="true"] > .icon {
+  height: 1.5rem;
+  stroke-width: 1.75;
+  width: 1.5rem;
+}
+
+.drop[data-chosen="true"] > .prompt {
+  flex: 1 1 12rem;
+}
+
+/* Last, so it shows in both states: a file is over the zone. */
 .drop[data-active="true"] {
-  background: var(--surface-sunken);
+  background-color: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
   border-color: var(--accent);
+  border-style: solid;
 }
 
 /* Key-value lists: label column, value column. */
@@ -298,7 +532,7 @@ dl {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   margin: 0 0 var(--space-4);
-  row-gap: var(--space-1);
+  row-gap: var(--space-2);
 }
 
 dt {
@@ -307,7 +541,18 @@ dt {
 
 dd {
   margin: 0;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 30rem) {
+  dl:not(.tiles) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  dl:not(.tiles) > dd {
+    margin-bottom: var(--space-2);
+  }
 }
 
 /* Tables (SITE-9): words stay whole; a wide table scrolls in its own area. */
@@ -315,11 +560,11 @@ dd {
   margin-bottom: var(--space-4);
   max-width: 100%;
   overflow-x: auto;
-  /* Edge shadows show only on a side with more to scroll: the surface-colored
+  /* Edge shadows show only on a side with more to scroll: the ground-colored
      covers scroll with the content (local) and hide the shadows (scroll) at each end. */
   background:
-    linear-gradient(to right, var(--surface) 30%, transparent) left / 2rem 100% no-repeat local,
-    linear-gradient(to left, var(--surface) 30%, transparent) right / 2rem 100% no-repeat local,
+    linear-gradient(to right, var(--ground) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--ground) 30%, transparent) right / 2rem 100% no-repeat local,
     linear-gradient(to right, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left /
     0.75rem 100% no-repeat scroll,
     linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right /
@@ -344,13 +589,18 @@ table {
 th,
 td {
   border-bottom: 1px solid var(--line);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
   text-align: left;
   vertical-align: top;
 }
 
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
 th {
-  font-weight: 600;
+  color: var(--muted);
+  font-weight: 550;
 }
 
 thead th {
@@ -363,17 +613,57 @@ caption {
   text-align: left;
 }
 
-/* Findings: the word carries the severity; the border only helps. */
+/* Findings (Finding): the word carries the severity; icon and tint only help. */
+.findings {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  padding: 0;
+}
+
 .finding {
-  border-left: 4px solid var(--line);
-  margin-bottom: var(--space-1);
-  padding-left: var(--space-2);
+  align-items: flex-start;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-s);
+  display: flex;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+}
+
+.finding > div {
+  min-width: 0;
+}
+
+.finding > .icon {
+  margin-top: 0.125rem;
 }
 
 .finding[data-severity="error"] {
-  border-left-color: var(--critical);
+  background: var(--critical-soft);
+}
+
+.finding[data-severity="error"] > .icon,
+.finding[data-severity="error"] > div > strong {
+  color: var(--critical-ink);
 }
 
 .finding[data-severity="warning"] {
-  border-left-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.finding[data-severity="warning"] > .icon,
+.finding[data-severity="warning"] > div > strong {
+  color: var(--warning-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(.link),
+  .button,
+  .drop {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
 }

@@ -1,27 +1,179 @@
-/* Home-only styles. Shared look: packages/ui/src/theme.css (0018). */
+/* Home-only styles. Shared look: packages/ui/src/theme.css (0018, 0020). */
+
+.site-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+
+/* The mat: the surface a file is laid on (0020). */
+.hero {
+  align-items: center;
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-grid) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  border-radius: var(--radius-m);
+  color: var(--on-mat);
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-6);
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  max-width: 14ch;
+}
+
+.hero p {
+  font-size: 1.125rem;
+  margin: var(--space-4) 0 0;
+  max-width: 38ch;
+}
+
+/* The drawing is decoration: only where there is room beside the text. */
+.exploded {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: var(--space-7);
+  }
+
+  .exploded {
+    display: block;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+.sheet {
+  fill: var(--mat);
+  stroke: var(--on-mat);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.sheet.top {
+  fill: var(--on-mat);
+}
+
+.mark {
+  fill: none;
+  stroke: var(--on-mat);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.mark.top {
+  stroke: var(--mat);
+}
+
+.axis {
+  stroke: color-mix(in srgb, var(--on-mat) 60%, transparent);
+  stroke-dasharray: 3 5;
+}
+
+.exploded text {
+  fill: var(--on-mat);
+  font-family: var(--mono);
+  font-size: 13px;
+}
 
 .tools {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   list-style: none;
-  margin: 0 0 var(--space-6);
+  margin: var(--space-5) 0 0;
   padding: 0;
 }
 
-.tools li {
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  padding: var(--space-4);
+.tools .card {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
 }
 
-.tools a {
-  font-size: var(--text-l);
-  font-weight: 600;
+.tools .card > * {
+  margin: 0;
+}
+
+.tools .card:has(a:hover) {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lift);
+}
+
+.badge {
+  align-items: center;
+  background: var(--accent-soft);
+  border-radius: var(--radius-s);
+  color: var(--accent);
+  display: flex;
+  height: 2.75rem;
+  justify-content: center;
+  width: 2.75rem;
+}
+
+.badge .icon {
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.tools h2 {
+  margin: 0;
+}
+
+.tools h2 a {
+  text-decoration: none;
+}
+
+.tools h2 a:hover {
+  text-decoration: underline;
 }
 
 .tools p {
-  color: var(--muted);
   margin: var(--space-2) 0 0;
+}
+
+.tools dl {
+  column-gap: var(--space-3);
+  font-size: var(--text-s);
+  margin: var(--space-4) 0 0;
+  row-gap: var(--space-1);
+}
+
+/* "Opens" and "Sends" are short: they keep their column on a phone too. */
+.tools dl:not(.tiles) {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.tools dl:not(.tiles) > dd {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tools .card {
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s,
+      translate 0.15s;
+  }
+
+  .tools .card:has(a:hover) {
+    translate: 0 -2px;
+  }
 }

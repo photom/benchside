@@ -27,31 +27,50 @@ const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const TEXT = ['--ink', '--muted', '--accent', '--good-ink', '--warning-ink', '--critical-ink'];
+const STATUS = ['good', 'warning', 'critical'];
+const TEXT = ['--ink', '--muted', '--accent', ...STATUS.map((s) => `--${s}-ink`)];
 const NON_TEXT = ['--border', '--accent'];
+/** Every surface text and controls are drawn on: page, card, sunken, tinted. */
+const SURFACES = ['--surface', '--surface-raised', '--surface-sunken', '--accent-soft'];
 
 describe('Theme contrast (SITE-4, SITE-5)', () => {
   for (const [name, theme] of [
     ['light', light],
     ['dark', dark],
   ] as const) {
+    const ratio = (a: string, b: string) => contrast(theme[a] as string, theme[b] as string);
+
     it(`SITE-5: given the ${name} theme, when text colors sit on the surfaces, then each reaches 4.5:1`, () => {
-      for (const surface of ['--surface', '--surface-raised']) {
+      for (const surface of SURFACES) {
         for (const t of TEXT) {
-          expect(
-            contrast(theme[t] as string, theme[surface] as string),
-            `${t} on ${surface}`,
-          ).toBeGreaterThanOrEqual(4.5);
+          expect(ratio(t, surface), `${t} on ${surface}`).toBeGreaterThanOrEqual(4.5);
         }
       }
     });
 
-    it(`SITE-5: given the ${name} theme, when control borders and the focus ring sit on the surface, then each reaches 3:1`, () => {
-      for (const t of NON_TEXT) {
-        expect(
-          contrast(theme[t] as string, theme['--surface'] as string),
-          t,
-        ).toBeGreaterThanOrEqual(3);
+    it(`SITE-5: given the ${name} theme, when control borders and the focus ring sit on the surfaces, then each reaches 3:1`, () => {
+      for (const surface of SURFACES) {
+        for (const t of NON_TEXT) {
+          expect(ratio(t, surface), `${t} on ${surface}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    });
+
+    it(`SITE-5: given the ${name} theme, when text sits on a status tint, then the ink, notes, links, and the status word each reach 4.5:1`, () => {
+      for (const s of STATUS) {
+        for (const t of ['--ink', '--muted', '--accent', `--${s}-ink`]) {
+          expect(ratio(t, `--${s}-soft`), `${t} on --${s}-soft`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+
+    it(`SITE-5: given the ${name} theme, when text sits on the main button and the mat, then it reaches 4.5:1`, () => {
+      for (const [t, fill] of [
+        ['--on-accent', '--accent'],
+        ['--on-accent', '--accent-hover'],
+        ['--on-mat', '--mat'],
+      ] as const) {
+        expect(ratio(t, fill), `${t} on ${fill}`).toBeGreaterThanOrEqual(4.5);
       }
     });
   }
@@ -59,10 +78,12 @@ describe('Theme contrast (SITE-4, SITE-5)', () => {
   it('SITE-4: given the theme, when the system asks for dark, then every surface and text token has a dark value', () => {
     const own = tokens(css.slice(darkStart, css.indexOf('/* Page */')));
     for (const t of [
-      '--surface',
-      '--surface-raised',
-      '--surface-sunken',
+      ...SURFACES,
       '--line',
+      '--mat',
+      '--accent-hover',
+      '--on-accent',
+      ...STATUS.map((s) => `--${s}-soft`),
       ...TEXT,
       ...NON_TEXT,
     ]) {

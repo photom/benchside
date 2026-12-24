@@ -8,30 +8,88 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
+    <!-- Home has no script, so the icons of packages/ui/src/icons.ts are repeated here (0020). -->
     <main>
-      <header class="app-header">
-        <h1>benchside</h1>
-        <p class="privacy">Browser-only tools for taking apart emails, ZIPs, PDFs and more. Your files never leave your machine.</p>
+      <div class="site-bar">
+        <span class="brand"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21 7l-9 4.5L3 7zM3 12l9 4.5 9-4.5M3 17l9 4.5 9-4.5" /></svg>benchside</span>
+        <a href="https://github.com/photom/benchside">Source on GitHub</a>
+      </div>
+      <header class="hero">
+        <div>
+          <h1>Take files apart without sending them anywhere</h1>
+          <p>Browser-only tools for taking apart emails, ZIPs, PDFs and more. Your files never leave your machine.</p>
+        </div>
+        <svg class="exploded" width="410" height="300" viewBox="0 0 410 300" aria-hidden="true">
+          <path class="axis" d="M30 62v180M270 62v180" />
+          <path class="sheet" d="m150 190 120 52-120 52L30 242z" />
+          <path class="mark" d="m150 271 17 7.5-17 7.5-17-7.5z" />
+          <path class="sheet" d="m150 130 120 52-120 52L30 182z" />
+          <path class="mark" d="m86 194 66 28.6M121 194.5l48 20.8" />
+          <path class="sheet" d="m150 70 120 52-120 52L30 122z" />
+          <ellipse class="mark" cx="150" cy="150" rx="22" ry="9.5" />
+          <path class="sheet top" d="m150 10 120 52-120 52L30 62z" />
+          <path class="mark top" d="m138 31 78 33.8M114 41.2l48 20.8M90 51.6l78 33.8M66 62l42 18.2" />
+          <path class="axis" d="M270 62h26M270 122h26M270 182h26M270 242h26" />
+          <text x="302" y="66">header</text>
+          <text x="302" y="126">signatures</text>
+          <text x="302" y="186">body</text>
+          <text x="302" y="246">attachments</text>
+        </svg>
       </header>
       <ul class="tools">
-        <li>
-          <a href="mail/">Mail analyzer</a>
-          <p>Checks SPF, DKIM, DMARC, and ARC for one message and shows the header fields each check read.</p>
+        <li class="card">
+          <span class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 7l8.5 6 8.5-6" /></svg></span>
+          <div>
+            <h2><a href="mail/">Mail analyzer</a></h2>
+            <p>Checks SPF, DKIM, DMARC, and ARC for one message and shows the header fields each check read.</p>
+            <dl>
+              <dt>Opens</dt>
+              <dd><code>.eml</code></dd>
+              <dt>Sends</dt>
+              <dd>DNS lookups of domain names only</dd>
+            </dl>
+          </div>
         </li>
-        <li>
-          <a href="zip/">ZIP analyzer</a>
-          <p>Lists entries, compares local and central headers, opens nested archives, and shows the bytes.</p>
+        <li class="card">
+          <span class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM3 4h18v4H3zM12 8v2m0 2v2m-1.5 0h3v3h-3z" /></svg></span>
+          <div>
+            <h2><a href="zip/">ZIP analyzer</a></h2>
+            <p>Lists entries, compares local and central headers, opens nested archives, and shows the bytes.</p>
+            <dl>
+              <dt>Opens</dt>
+              <dd><code>.zip .jar .apk .docx .xlsx</code> and more</dd>
+              <dt>Sends</dt>
+              <dd>Nothing</dd>
+            </dl>
+          </div>
         </li>
-        <li>
-          <a href="pdf/">PDF analyzer</a>
-          <p>Shows revisions, objects, pages, and every action and script, without running any of them.</p>
+        <li class="card">
+          <span class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4" /></svg></span>
+          <div>
+            <h2><a href="pdf/">PDF analyzer</a></h2>
+            <p>Shows revisions, objects, pages, and every action and script, without running any of them.</p>
+            <dl>
+              <dt>Opens</dt>
+              <dd><code>.pdf</code></dd>
+              <dt>Sends</dt>
+              <dd>Nothing</dd>
+            </dl>
+          </div>
         </li>
-        <li>
-          <a href="dmarc-aggregate/">DMARC aggregate report analyzer</a>
-          <p>Reads a folder of rua reports and shows who sends mail as your domain and whether it is ready for reject.</p>
+        <li class="card">
+          <span class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 16v-4m4 4V7m4 9v-6" /></svg></span>
+          <div>
+            <h2><a href="dmarc-aggregate/">DMARC aggregate report analyzer</a></h2>
+            <p>Reads a folder of rua reports and shows who sends mail as your domain and whether it is ready for reject.</p>
+            <dl>
+              <dt>Opens</dt>
+              <dd><code>.xml .gz .zip .tar</code> or a folder</dd>
+              <dt>Sends</dt>
+              <dd>Nothing, unless you turn on host-name lookup</dd>
+            </dl>
+          </div>
         </li>
       </ul>
-      <p class="note">Open source: <a href="https://github.com/photom/benchside">github.com/photom/benchside</a></p>
     </main>
   </body>
 </html>
