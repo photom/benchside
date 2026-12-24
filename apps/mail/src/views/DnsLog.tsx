@@ -5,7 +5,7 @@ import { TableScroll } from '@benchside/ui';
 export function DnsLog({ entries }: { entries: readonly DnsLogEntry[] }) {
   if (entries.length === 0) return null;
   return (
-    <section aria-label="DNS log">
+    <section aria-label="DNS queries" class="card" id="dns">
       <h2>DNS queries</h2>
       <TableScroll label="DNS queries">
         <table>

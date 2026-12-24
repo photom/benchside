@@ -1,8 +1,8 @@
 import type { DkimSignatureResult } from '@benchside/mail';
 import { FindingList } from './Findings.tsx';
 import { HowChecked } from './HowChecked.tsx';
-import { resultText } from './labels.ts';
 import { SourceLinks } from './SourceLinks.tsx';
+import { ResultState } from './State.tsx';
 
 /** Only this much of the canonical body is kept in the trace (DKIM-16). */
 const TRACE_BODY_BYTES = 64 * 1024;
@@ -11,13 +11,15 @@ const TRACE_BODY_BYTES = 64 * 1024;
 export function DkimDetail({ results }: { results: readonly DkimSignatureResult[] }) {
   if (results.length === 0) return null;
   return (
-    <section aria-label="DKIM">
+    <section aria-label="DKIM" class="card" id="dkim">
       <h2>DKIM</h2>
       {results.map((r, n) => (
-        <article key={n} class="method-result" data-result={r.result}>
-          <h3>
-            Signature {n + 1}: d={r.d ?? '?'} s={r.s ?? '?'}{' '}
-            <span class="result">{resultText(r.result, r.reason)}</span>
+        <article key={n} class="item">
+          <h3 class="item-head">
+            <span>
+              Signature {n + 1}: d={r.d ?? '?'} s={r.s ?? '?'}
+            </span>{' '}
+            <ResultState result={r.result} reason={r.reason} />
           </h3>
           <p>
             <SourceLinks field={r.field} keyQueryId={r.keyQueryId} />
@@ -69,11 +71,16 @@ function Trace({ result }: { result: DkimSignatureResult }) {
             Canonicalized body ({trace.body.length} bytes
             {trace.body.length > TRACE_BODY_BYTES && `, first ${TRACE_BODY_BYTES} bytes shown`})
           </summary>
-          <p>
-            Computed body hash: <code>{trace.body.computed}</code>
-            <br />
-            Expected (bh=): <code>{trace.body.expected}</code>
-          </p>
+          <dl>
+            <dt>Computed body hash</dt>
+            <dd>
+              <code>{trace.body.computed}</code>
+            </dd>
+            <dt>Expected (bh=)</dt>
+            <dd>
+              <code>{trace.body.expected}</code>
+            </dd>
+          </dl>
           <pre>{trace.body.canonical}</pre>
         </details>
       )}

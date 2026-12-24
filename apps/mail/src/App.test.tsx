@@ -51,6 +51,21 @@ async function choose(container: HTMLElement, content: string) {
   });
 }
 
+/** PAGE-1: each tile as [method, result, detail]. */
+const tiles = (c: Element) =>
+  [...c.querySelectorAll('[aria-label="Summary"] .tile')].map((t) =>
+    ['.name', '.word', '.detail'].map((part) => t.querySelector(part)?.textContent?.trim() ?? ''),
+  );
+
+/** The name-value pairs inside `e`, names as keys. */
+const pairs = (e: Element | null | undefined) =>
+  Object.fromEntries(
+    [...(e?.querySelectorAll('dt') ?? [])].map((dt) => [
+      dt.textContent,
+      dt.nextElementSibling?.textContent,
+    ]),
+  );
+
 describe('App', () => {
   it('SITE-1, SITE-2: given the page, when opened, then the home link, one h1, and the mail privacy line', () => {
     mount({ analyze: async () => emptyReport });
@@ -71,6 +86,17 @@ describe('App', () => {
     };
     await choose(mount(host), 'From: a\r\n\r\n');
     expect(new TextDecoder().decode(received)).toBe('From: a\r\n\r\n');
+  });
+
+  it('SITE-12: given a chosen file, when analyzed, then its name shows and the same picker stays in the page', async () => {
+    const container = mount({ analyze: async () => emptyReport });
+    const picker = container.querySelector('input[type=file]');
+    expect(container.querySelector('.drop')?.textContent).toBe(
+      'Drop an .eml file here Choose a file',
+    );
+    await choose(container, 'x');
+    expect(container.querySelector('.drop')?.textContent).toBe('m.eml Open another file');
+    expect(container.querySelector('input[type=file]')).toBe(picker);
   });
 
   it('given a report, when shown, then every header name is listed in order', async () => {
@@ -290,9 +316,7 @@ describe('App', () => {
 
     it('SUM-2, REQ-MAIL-002: given DKIM results, when shown, then the summary line has the result and the counts', async () => {
       const c = await show(dkimReport);
-      expect(c.querySelector('[aria-label="Summary"]')?.textContent).toContain(
-        'DKIM: fail (1 fail, 1 not evaluated)',
-      );
+      expect(tiles(c)).toEqual([['DKIM', 'Fail', '1 fail, 1 not evaluated']]);
     });
 
     it('SUM-2: given no signatures, when shown, then the summary says none', async () => {
@@ -300,7 +324,7 @@ describe('App', () => {
         ...emptyReport,
         summary: [{ method: 'dkim', result: 'none', counts: {} }],
       });
-      expect(c.querySelector('[aria-label="Summary"]')?.textContent).toContain('DKIM: none');
+      expect(tiles(c)).toEqual([['DKIM', 'None', '']]);
     });
 
     it('REQ-MAIL-002: given a signature, when shown, then its card has d=, s=, the result in words, and its findings', async () => {
@@ -413,19 +437,23 @@ describe('App', () => {
     async function summaryOf(line: PartialReport['summary'][number]) {
       const container = mount({ analyze: async () => ({ ...emptyReport, summary: [line] }) });
       await choose(container, 'x');
-      return container.querySelector('[aria-label="Summary"]')?.textContent;
+      return tiles(container)[0];
     }
 
     it('SUM-5: given one ARC set, when shown, then the count reads "1 set"', async () => {
-      expect(await summaryOf({ method: 'arc', result: 'pass', counts: { sets: 1 } })).toContain(
-        'ARC: pass (1 set)',
-      );
+      expect(await summaryOf({ method: 'arc', result: 'pass', counts: { sets: 1 } })).toEqual([
+        'ARC',
+        'Pass',
+        '1 set',
+      ]);
     });
 
     it('SUM-5: given two ARC sets, when shown, then the count reads "2 sets"', async () => {
-      expect(await summaryOf({ method: 'arc', result: 'fail', counts: { sets: 2 } })).toContain(
-        'ARC: fail (2 sets)',
-      );
+      expect(await summaryOf({ method: 'arc', result: 'fail', counts: { sets: 2 } })).toEqual([
+        'ARC',
+        'Fail',
+        '2 sets',
+      ]);
     });
 
     it('SUM-5, REQ-MAIL-002: given a not-evaluated chain, when shown, then the reason is shown', async () => {
@@ -436,7 +464,7 @@ describe('App', () => {
           reason: 'offline',
           counts: { sets: 1 },
         }),
-      ).toContain('ARC: not evaluated (offline; 1 set)');
+      ).toEqual(['ARC', 'Not evaluated', 'offline; 1 set']);
     });
   });
 
@@ -603,19 +631,21 @@ describe('App', () => {
         helo: { value: 'out.example.com', source: { field: 7, rule: 'ENV-12' } },
         mailFrom: { value: 'bounce@example.com', source: { field: 1, rule: 'ENV-13' } },
       });
-      const rows = [...(section?.querySelectorAll('tr') ?? [])].map((r) => r.textContent);
-      expect(rows).toEqual([
-        'Client IP192.0.2.1Header field 8 (ENV-11)',
-        'HELOout.example.comHeader field 8 (ENV-12)',
-        'MAIL FROMbounce@example.comHeader field 2 (ENV-13)',
-      ]);
+      expect(pairs(section)).toEqual({
+        'Client IP': '192.0.2.1 Header field 8 (ENV-11)',
+        HELO: 'out.example.com Header field 8 (ENV-12)',
+        'MAIL FROM': 'bounce@example.com Header field 2 (ENV-13)',
+      });
       expect(section?.querySelector('a')?.getAttribute('href')).toBe('#field-8');
     });
 
     it('ENV-13: given a null reverse-path and missing values, when shown, then they read <> and not found', async () => {
       const section = await show({ mailFrom: { value: '', source: { field: 1, rule: 'ENV-13' } } });
-      expect(section?.textContent).toContain('<> (null reverse-path)');
-      expect(section?.textContent).toContain('Not found');
+      expect(pairs(section)).toEqual({
+        'Client IP': 'Not found',
+        HELO: 'Not found',
+        'MAIL FROM': '<> (null reverse-path) Header field 2 (ENV-13)',
+      });
     });
   });
 
@@ -682,9 +712,12 @@ describe('App', () => {
       const [mailFrom, helo] = [...(section?.querySelectorAll('article') ?? [])];
       expect(mailFrom?.querySelector('h3')?.textContent).toContain('MAIL FROM: example.com');
       expect(mailFrom?.querySelector('h3')?.textContent).toContain('Fail');
-      expect(mailFrom?.textContent).toContain('2 / 10 DNS-querying terms, 0 / 2 void lookups');
       expect(mailFrom?.textContent).toContain('Wide-range text.');
-      expect(mailFrom?.textContent).toContain('Explanation: Not allowed.');
+      expect(pairs(mailFrom)).toEqual({
+        Sender: 'bounce@example.com',
+        Limits: '2 / 10 DNS-querying terms, 0 / 2 void lookups',
+        Explanation: 'Not allowed.',
+      });
       expect(helo?.querySelector('h3')?.textContent).toContain(
         'Not evaluated (missing-delivery-detail)',
       );
@@ -758,21 +791,20 @@ describe('App', () => {
 
     it('SUM-4: given a DMARC fail, when shown, then the summary line has the disposition', async () => {
       const c = await show(dmarcReport);
-      expect(c.querySelector('[aria-label="Summary"]')?.textContent).toContain(
-        'DMARC (RFC 9989): fail (disposition reject)',
-      );
+      expect(tiles(c)).toEqual([['DMARC (RFC 9989)', 'Fail', 'disposition reject']]);
     });
 
     it('REQ-MAIL-006: given a DMARC result, when shown, then the author domain, record, organizational domain, policy, disposition, and findings are shown', async () => {
       const section = (await show(dmarcReport)).querySelector('[aria-label="DMARC (RFC 9989)"]');
       expect(section?.querySelector('h3')?.textContent).toContain('example.com');
       expect(section?.querySelector('h3')?.textContent).toContain('Fail');
-      expect(section?.textContent).toContain('v=DMARC1; p=reject; adkim=s');
-      expect(section?.textContent).toContain(
-        'Organizational domain: example.com (shortest name with a DMARC record)',
-      );
-      expect(section?.textContent).toContain('Policy: reject (p)');
-      expect(section?.textContent).toContain('Disposition: reject');
+      expect(pairs(section)).toEqual({
+        Record: 'v=DMARC1; p=reject; adkim=s at _dmarc.example.com',
+        'Organizational domain': 'example.com (shortest name with a DMARC record)',
+        Policy: 'reject (p)',
+        Disposition: 'reject',
+        'DNS queries': 'DNS q1',
+      });
       expect(section?.textContent).toContain('No-rua text.');
       expect(section?.querySelector('a[href="#dns-q1"]')).not.toBeNull();
     });
@@ -795,7 +827,7 @@ describe('App', () => {
       const section = (await show({ ...dmarcReport, dmarc: { rfc9989: mode } })).querySelector(
         '[aria-label="DMARC (RFC 9989)"]',
       );
-      expect(section?.textContent).toContain('Policy: quarantine (p, lowered by t=y)');
+      expect(pairs(section).Policy).toBe('quarantine (p, lowered by t=y)');
     });
 
     it('DMARC-17: given test mode with p=none, when shown, then the policy is not called lowered', async () => {
@@ -808,8 +840,7 @@ describe('App', () => {
       const section = (await show({ ...dmarcReport, dmarc: { rfc9989: mode } })).querySelector(
         '[aria-label="DMARC (RFC 9989)"]',
       );
-      expect(section?.textContent).toContain('Policy: none (p)');
-      expect(section?.textContent).not.toContain('lowered');
+      expect(pairs(section).Policy).toBe('none (p)');
     });
 
     it('REQ-MAIL-002: given a not-evaluated DMARC, when shown, then its reason is shown', async () => {
@@ -837,9 +868,7 @@ describe('App', () => {
       expect(c.querySelector('[aria-label="DMARC (RFC 9989)"] h3')?.textContent).toContain(
         'Not evaluated (offline)',
       );
-      expect(c.querySelector('[aria-label="Summary"]')?.textContent).toContain(
-        'DMARC (RFC 9989): not evaluated (offline)',
-      );
+      expect(tiles(c)).toEqual([['DMARC (RFC 9989)', 'Not evaluated', 'offline']]);
     });
   });
 
@@ -880,9 +909,10 @@ describe('App', () => {
 
     it('DMARC-27, SUM-4: given both modes, when shown, then each has its own summary line and its own section', async () => {
       const c = await show(both);
-      const summary = c.querySelector('[aria-label="Summary"]')?.textContent;
-      expect(summary).toContain('DMARC (RFC 9989): none');
-      expect(summary).toContain('DMARC (RFC 7489): fail (disposition reject)');
+      expect(tiles(c)).toEqual([
+        ['DMARC (RFC 9989)', 'None', ''],
+        ['DMARC (RFC 7489)', 'Fail', 'disposition reject'],
+      ]);
       expect(c.querySelector('[aria-label="DMARC (RFC 9989)"] h2')?.textContent).toBe(
         'DMARC (RFC 9989, DMARCbis)',
       );
@@ -893,10 +923,10 @@ describe('App', () => {
 
     it('DMARC-7, DMARC-18: given an RFC 7489 result, when shown, then the PSL rule and version and the weighted dispositions are shown', async () => {
       const section = (await show(both)).querySelector('[aria-label="DMARC (RFC 7489)"]');
-      expect(section?.textContent).toContain(
-        'Organizational domain: example.co.uk (PSL rule co.uk; list 2026-10-22_08-36-41_UTC)',
-      );
-      expect(section?.textContent).toContain('Disposition: reject (30%), quarantine (70%)');
+      expect(pairs(section)).toMatchObject({
+        'Organizational domain': 'example.co.uk (PSL rule co.uk; list 2026-10-22_08-36-41_UTC)',
+        Disposition: 'reject (30%), quarantine (70%)',
+      });
     });
 
     it('DMARC-3: given several author domains, when shown, then each domain has its own line', async () => {

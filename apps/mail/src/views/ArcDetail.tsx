@@ -4,14 +4,15 @@ import { FindingList } from './Findings.tsx';
 import { HowChecked } from './HowChecked.tsx';
 import { entryText, resultText } from './labels.ts';
 import { SourceLinks } from './SourceLinks.tsx';
+import { ResultState } from './State.tsx';
 
 /** The ARC chain: result, oldest pass, findings, and one row per hop (REQ-MAIL-007, ARC-10). */
 export function ArcDetail({ arc }: { arc: ArcReport }) {
   if (arc.result === 'none') return null;
   return (
-    <section aria-label="ARC" class="method-result" data-result={arc.result}>
-      <h2>
-        ARC <span class="result">{resultText(arc.result, arc.reason)}</span>
+    <section aria-label="ARC" class="card" id="arc">
+      <h2 class="item-head">
+        <span>ARC</span> <ResultState result={arc.result} reason={arc.reason} />
       </h2>
       {arc.oldestPass !== undefined && (
         <p>
