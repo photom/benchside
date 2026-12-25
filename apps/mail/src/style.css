@@ -1,40 +1,228 @@
-/* Mail-only styles. Shared look: @benchside/ui/theme.css (0018). */
+/* Mail-only styles. Shared look: @benchside/ui/theme.css (0018, 0020). */
 
-[aria-label="Options"] label {
-  display: inline-block;
-  margin-right: var(--space-5);
+/* The answer: the file row, the tiles, and the errors behind them in one card. */
+.answer {
+  margin-bottom: var(--space-4);
 }
 
-/* Result borders: the words carry the result; the color only helps. */
-.authres,
-.method-result {
-  border-left: 4px solid var(--line);
-  margin-block: var(--space-3);
-  padding-left: var(--space-4);
+.answer > .drop {
+  margin: 0;
 }
 
-.authres[data-trusted="true"],
-.method-result[data-result="pass"] {
-  border-left-color: var(--good);
+.answer > .drop[data-chosen="true"] {
+  padding: 0;
 }
 
-.authres[data-trusted="false"] {
-  border-left-color: var(--warning);
+/* The card around it draws the edge, except while a file is over the zone. */
+.answer > .drop[data-chosen="true"]:not([data-active="true"]) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
 }
 
-.method-result[data-result="fail"],
-.method-result[data-result="permerror"] {
-  border-left-color: var(--critical);
+.answer .tiles,
+.answer .findings {
+  margin: 0;
 }
 
-.trust,
-.result {
-  font-weight: normal;
+.answer .tiles + .findings,
+.answer .more {
+  margin: var(--space-3) 0 0;
 }
 
-.trust {
-  color: var(--muted);
+.tile .name {
+  color: inherit;
   font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.tile .word {
+  margin: var(--space-2) 0 0;
+}
+
+.tile .word .icon {
+  height: 1.5rem;
+  stroke-width: 2;
+  width: 1.5rem;
+}
+
+.tile .detail {
+  font-size: var(--text-s);
+  margin: var(--space-1) 0 0;
+}
+
+.tile[data-tone="good"] {
+  background: var(--good-soft);
+}
+
+.tile[data-tone="warning"] {
+  background: var(--warning-soft);
+}
+
+.tile[data-tone="critical"] {
+  background: var(--critical-soft);
+}
+
+/* The word and the icon carry the result; the color only helps (PAGE-5). */
+.state {
+  align-items: center;
+  color: var(--muted);
+  display: inline-flex;
+  font-size: var(--text-s);
+  font-weight: 600;
+  gap: var(--space-1);
+}
+
+.state[data-tone="good"],
+.tile[data-tone="good"] .word {
+  color: var(--good-ink);
+}
+
+.state[data-tone="warning"],
+.tile[data-tone="warning"] .word {
+  color: var(--warning-ink);
+}
+
+.state[data-tone="critical"],
+.tile[data-tone="critical"] .word {
+  color: var(--critical-ink);
+}
+
+/* A name at the start, its result at the end. */
+.item-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  justify-content: space-between;
+}
+
+.item-head > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* DMARC-27: the options sit on the page like chips, between the answer and the details. */
+main > section.options {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  margin-bottom: var(--space-5);
+  padding: 0;
+}
+
+.options fieldset {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+}
+
+.options legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.options label {
+  align-items: center;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--text-s);
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+}
+
+.options label:has(:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.options input {
+  margin: 0;
+}
+
+/* PAGE-3: the section list in one scrolling row, or beside the sections where there is room. */
+.report {
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sections ul {
+  display: flex;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  /* Room for the focus ring, which the scroll area would cut. */
+  padding: var(--space-1);
+}
+
+.sections a {
+  align-items: center;
+  border-radius: var(--radius-s);
+  color: var(--muted);
+  display: flex;
+  font-size: var(--text-s);
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sections a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (min-width: 64rem) {
+  .report {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+
+  .sections {
+    align-self: start;
+    max-height: calc(100vh - 2 * var(--space-4));
+    overflow-y: auto;
+    position: sticky;
+    top: var(--space-4);
+  }
+
+  .sections ul {
+    flex-direction: column;
+  }
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cards > .card {
+  margin: 0;
+  scroll-margin-top: var(--space-4);
+}
+
+/* Where a link on the page led. */
+.card:target {
+  border-color: var(--accent);
+}
+
+tr:target,
+.fields li:target {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 .spf-record {
@@ -45,14 +233,34 @@
   font-weight: bold;
 }
 
+/* AR-1 entries: one per line, as the receiver wrote them. */
+.entries {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-s);
+  font-family: var(--mono);
+  font-size: var(--text-s);
+  list-style: none;
+  overflow-wrap: anywhere;
+  padding: var(--space-3) var(--space-4);
+}
+
+.entries:empty {
+  display: none;
+}
+
 /* REQ-MAIL-013: values of the header fields the checks read. */
+.fields {
+  padding-left: var(--space-6);
+}
+
+.fields li::marker,
 .used-by {
   color: var(--muted);
   font-size: var(--text-s);
 }
 
 .field-value {
-  margin: var(--space-1) 0 var(--space-2);
+  margin: var(--space-1) 0 var(--space-3);
   overflow-wrap: anywhere;
 }
 

@@ -14,7 +14,7 @@ const DOCUMENT: Record<string, string> = { role: 'graphics-document' };
 
 /** Widest drawing; a figure lays out at its own width up to this, so one unit is one pixel (SITE-11). */
 const MAX_W = 640;
-/** Narrowest layout. A 320 px page (SITE-11) leaves 288 px; below 240 the drawing scales down,
+/** Narrowest layout. A card on a 320 px page (SITE-11) leaves 254 px; below 240 the drawing scales down,
     because a bar plus its value text needs about that much. */
 const MIN_W = 240;
 /** A figure must grow this much before the chart lays out again, so a page scrollbar that comes

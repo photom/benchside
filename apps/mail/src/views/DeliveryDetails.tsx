@@ -1,22 +1,17 @@
 import type { Envelope, EnvelopeValue } from '@benchside/mail';
-import { TableScroll } from '@benchside/ui';
 import { HowChecked } from './HowChecked.tsx';
 import { SourceLinks } from './SourceLinks.tsx';
 
 /** The SMTP values SPF uses, each with where it came from (REQ-MAIL-009, ENV-15). */
 export function DeliveryDetails({ envelope }: { envelope: Envelope }) {
   return (
-    <section aria-label="Delivery details">
+    <section aria-label="Delivery details" class="card" id="delivery">
       <h2>Delivery details</h2>
-      <TableScroll label="Delivery details">
-        <table>
-          <tbody>
-            <Row label="Client IP" value={envelope.clientIp} />
-            <Row label="HELO" value={envelope.helo} />
-            <Row label="MAIL FROM" value={envelope.mailFrom} />
-          </tbody>
-        </table>
-      </TableScroll>
+      <dl>
+        <Row label="Client IP" value={envelope.clientIp} />
+        <Row label="HELO" value={envelope.helo} />
+        <Row label="MAIL FROM" value={envelope.mailFrom} />
+      </dl>
       <HowChecked method="delivery" />
     </section>
   );
@@ -24,17 +19,25 @@ export function DeliveryDetails({ envelope }: { envelope: Envelope }) {
 
 function Row({ label, value }: { label: string; value: EnvelopeValue | undefined }) {
   return (
-    <tr>
-      <th>{label}</th>
-      <td>{value === undefined ? 'Not found' : value.value || '<> (null reverse-path)'}</td>
-      <td>
-        {value?.source === 'user' && 'Entered by you'}
-        {value !== undefined && value.source !== 'user' && (
+    <>
+      <dt>{label}</dt>
+      <dd>
+        {value === undefined ? (
+          'Not found'
+        ) : (
           <>
-            <SourceLinks field={value.source.field} /> ({value.source.rule})
+            {value.value ? <code>{value.value}</code> : '<> (null reverse-path)'}{' '}
+            {value.source === 'user' ? (
+              'Entered by you'
+            ) : (
+              <>
+                <SourceLinks field={value.source.field} />{' '}
+                <span class="note">({value.source.rule})</span>
+              </>
+            )}
           </>
         )}
-      </td>
-    </tr>
+      </dd>
+    </>
   );
 }

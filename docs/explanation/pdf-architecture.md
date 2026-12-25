@@ -10,7 +10,7 @@ flowchart TD
     App[App.tsx] --> views[views/*]
     App --> host[worker/host.ts]
     host <-->|postMessage| worker[worker/worker.ts]
-    App --> ui["@benchside/ui<br/>DropZone"]
+    App --> ui["@benchside/ui<br/>DropZone, Finding"]
   end
   subgraph pkg ["@benchside/pdf — no DOM"]
     analyze[analyze.ts] --> header[header.ts]

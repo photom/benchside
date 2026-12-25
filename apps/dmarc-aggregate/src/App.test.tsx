@@ -27,6 +27,18 @@ describe('App: page and input (INP-1, REQ-DMARC-011)', () => {
     );
   });
 
+  it('ui.md: given the drop area, when shown, then the prompt, the accepted kinds, and the three controls', () => {
+    mount(manualHost().host);
+    const drop = root.querySelector('.drop') as HTMLElement;
+    expect(drop.querySelector('.prompt')?.textContent).toBe('Drop files or folders here');
+    expect(drop.querySelector('.note')?.textContent).toBe(
+      'XML, .gz, .zip, .tar, .tar.gz, or a folder of them. Aggregate reports only.',
+    );
+    expect(
+      [...drop.querySelectorAll('label, button')].map((control) => control.textContent),
+    ).toEqual(['Add files', 'Add folder', 'Clear']);
+  });
+
   it('INP-1: given picked report files, when added, then the reports, headline numbers, and done note appear', async () => {
     const { host } = jobHost();
     mount(host);

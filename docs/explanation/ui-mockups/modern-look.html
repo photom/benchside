@@ -1,0 +1,1506 @@
+<!doctype html>
+<!--
+  Mock-up of a more modern benchside look. A proposal to compare, not the live site.
+  Open this file in a browser. It has no script and makes no request.
+  All mail data is made up (example domains, RFC 5737 addresses).
+  Left out: the References section and the full list of steps in "How this is checked".
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>benchside mock-up: modern look</title>
+    <style>
+      /* Tokens: light value first, dark value second. */
+      :root {
+        color-scheme: light dark;
+
+        --surface: light-dark(#f5f6f8, #111419);
+        --surface-raised: light-dark(#ffffff, #1a1e25);
+        --surface-sunken: light-dark(#eceef2, #0b0d11);
+        --ink: light-dark(#12161c, #eceff4);
+        --muted: light-dark(#525a67, #a3acba);
+        --line: light-dark(#dfe3e9, #2b313b);
+        --border: light-dark(#7f8896, #6b7585);
+
+        --accent: light-dark(#2148c7, #93b0ff);
+        --accent-fill: light-dark(#2148c7, #93b0ff);
+        --accent-fill-hover: light-dark(#1a3aa3, #b3c7ff);
+        --on-accent: light-dark(#ffffff, #0b1230);
+        --accent-soft: light-dark(#e9eefc, #1b2540);
+
+        /* The mat: the surface a file is laid on. Hero and drop zone only. */
+        --mat: light-dark(#1d3fae, #172a63);
+        --on-mat: #ffffff;
+        --mat-grid: rgb(255 255 255 / 9%);
+        --drop-grid: light-dark(rgb(33 72 199 / 9%), rgb(147 176 255 / 8%));
+
+        --good-ink: light-dark(#0a6e2c, #5fd08a);
+        --good-soft: light-dark(#e5f4ea, #14291d);
+        --warning-ink: light-dark(#865300, #f3bd4f);
+        --warning-soft: light-dark(#fdf1dc, #2e2413);
+        --critical-ink: light-dark(#b3261e, #ff938a);
+        --critical-soft: light-dark(#fdeae8, #351b1a);
+
+        --font: system-ui, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --text-s: 0.875rem;
+        --text-l: 1.25rem;
+        --text-xl: 1.75rem;
+
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.5rem;
+        --space-6: 2rem;
+        --space-7: 3rem;
+
+        --radius-s: 0.5rem;
+        --radius-m: 0.875rem;
+        --shadow: 0 1px 2px light-dark(rgb(18 22 28 / 6%), rgb(0 0 0 / 40%));
+        --shadow-lift: 0 8px 24px light-dark(rgb(18 22 28 / 12%), rgb(0 0 0 / 50%));
+        --page: 72rem;
+      }
+
+      /* Theme switch of the mock-up bar. */
+      :root:has(#theme-light:checked) {
+        color-scheme: light;
+      }
+
+      :root:has(#theme-dark:checked) {
+        color-scheme: dark;
+      }
+
+      /* Base */
+      body {
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--font);
+        line-height: 1.5;
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      ol,
+      dl,
+      dd {
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+
+      h2 {
+        font-size: var(--text-l);
+      }
+
+      h3 {
+        font-size: 1rem;
+      }
+
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.2em;
+      }
+
+      :focus-visible {
+        border-radius: 0.25rem;
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      code,
+      pre {
+        font-family: var(--mono);
+        font-size: var(--text-s);
+        overflow-wrap: anywhere;
+      }
+
+      pre {
+        background: var(--surface-sunken);
+        border-radius: var(--radius-s);
+        margin: 0;
+        padding: var(--space-3) var(--space-4);
+        white-space: pre-wrap;
+      }
+
+      .icon {
+        fill: none;
+        flex: none;
+        height: 1.25rem;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.75;
+        width: 1.25rem;
+      }
+
+      .defs {
+        height: 0;
+        position: absolute;
+        width: 0;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Mock-up bar: not part of the design. */
+      .mock {
+        align-items: center;
+        border-bottom: 1px dashed var(--border);
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        font-size: var(--text-s);
+        gap: var(--space-2) var(--space-5);
+        padding: var(--space-2) var(--space-4);
+      }
+
+      .mock nav,
+      .mock fieldset {
+        border: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1) var(--space-4);
+        margin: 0;
+        padding: 0;
+      }
+
+      .mock legend {
+        float: left;
+        padding: 0 var(--space-3) 0 0;
+      }
+
+      .mock a,
+      .mock label {
+        align-items: center;
+        display: inline-flex;
+        gap: var(--space-1);
+        min-height: 1.75rem;
+      }
+
+      /* Pages: the URL fragment picks one, so no script is needed. */
+      .page {
+        box-sizing: border-box;
+        display: none;
+        margin: 0 auto;
+        max-width: var(--page);
+        padding: var(--space-5) var(--space-6) var(--space-7);
+      }
+
+      .page:target,
+      .page:has(:target),
+      body:not(:has(.page:target, .page :target)) #home {
+        display: block;
+      }
+
+      @media (max-width: 40rem) {
+        .page {
+          padding: var(--space-4) var(--space-4) var(--space-6);
+        }
+      }
+
+      /* Site bar */
+      .site-bar {
+        align-items: center;
+        display: flex;
+        gap: var(--space-4);
+        justify-content: space-between;
+        margin-bottom: var(--space-5);
+      }
+
+      .brand {
+        align-items: center;
+        color: var(--ink);
+        display: inline-flex;
+        font-weight: 650;
+        gap: var(--space-2);
+        letter-spacing: -0.01em;
+        min-height: 1.75rem;
+        text-decoration: none;
+      }
+
+      .brand .icon {
+        color: var(--accent);
+        height: 1.5rem;
+        width: 1.5rem;
+      }
+
+      /* Buttons */
+      .button {
+        align-items: center;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-s);
+        box-sizing: border-box;
+        color: var(--ink);
+        display: inline-flex;
+        font-size: var(--text-s);
+        font-weight: 550;
+        gap: var(--space-2);
+        justify-content: center;
+        min-height: 2.25rem;
+        padding: var(--space-1) var(--space-4);
+        text-decoration: none;
+      }
+
+      .button:hover {
+        border-color: var(--ink);
+      }
+
+      .button.main {
+        background: var(--accent-fill);
+        border-color: transparent;
+        color: var(--on-accent);
+        font-size: 1rem;
+        min-height: 2.75rem;
+        padding-inline: var(--space-5);
+      }
+
+      .button.main:hover {
+        background: var(--accent-fill-hover);
+      }
+
+      /* Home: hero */
+      .hero {
+        align-items: center;
+        background-color: var(--mat);
+        background-image:
+          linear-gradient(var(--mat-grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--mat-grid) 1px, transparent 1px);
+        background-size: 1.5rem 1.5rem;
+        border-radius: var(--radius-m);
+        color: var(--on-mat);
+        display: grid;
+        gap: var(--space-6);
+        padding: var(--space-7) var(--space-6);
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+        font-weight: 680;
+        letter-spacing: -0.025em;
+        line-height: 1.08;
+        max-width: 14ch;
+      }
+
+      .hero p {
+        font-size: 1.125rem;
+        margin-top: var(--space-4);
+        max-width: 38ch;
+      }
+
+      .exploded {
+        display: none;
+      }
+
+      @media (min-width: 60rem) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr) auto;
+          padding-inline: var(--space-7);
+        }
+
+        .exploded {
+          display: block;
+        }
+      }
+
+      @media (max-width: 40rem) {
+        .hero {
+          padding: var(--space-6) var(--space-5);
+        }
+      }
+
+      .exploded .sheet {
+        fill: var(--mat);
+        stroke: #ffffff;
+        stroke-linejoin: round;
+        stroke-width: 1.5;
+      }
+
+      .exploded .sheet.top {
+        fill: #ffffff;
+      }
+
+      .exploded .mark {
+        fill: none;
+        stroke: #ffffff;
+        stroke-linecap: round;
+        stroke-width: 2;
+      }
+
+      .exploded .mark.top {
+        stroke: #1d3fae;
+      }
+
+      .exploded .axis {
+        stroke: rgb(255 255 255 / 60%);
+        stroke-dasharray: 3 5;
+      }
+
+      .exploded text {
+        fill: #ffffff;
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+
+      /* Home: tools */
+      .tools {
+        display: grid;
+        gap: var(--space-4);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        list-style: none;
+        margin: var(--space-5) 0 var(--space-6);
+        padding: 0;
+      }
+
+      .tool {
+        background: var(--surface-raised);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-m);
+        box-shadow: var(--shadow);
+        display: grid;
+        gap: var(--space-2) var(--space-4);
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: var(--space-5);
+      }
+
+      .tool:has(a:hover) {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-lift);
+      }
+
+      .tool > .badge {
+        align-items: center;
+        background: var(--accent-soft);
+        border-radius: var(--radius-s);
+        color: var(--accent);
+        display: flex;
+        height: 2.75rem;
+        justify-content: center;
+        width: 2.75rem;
+      }
+
+      .badge .icon {
+        height: 1.5rem;
+        width: 1.5rem;
+      }
+
+      .tool-link {
+        text-decoration: none;
+      }
+
+      .tool-link:hover {
+        text-decoration: underline;
+      }
+
+      .tool h2 + p {
+        margin-top: var(--space-2);
+      }
+
+      .facts {
+        column-gap: var(--space-3);
+        display: grid;
+        font-size: var(--text-s);
+        grid-template-columns: max-content minmax(0, 1fr);
+        margin-top: var(--space-4);
+        row-gap: var(--space-1);
+      }
+
+      .facts dt {
+        color: var(--muted);
+      }
+
+      /* Tool page header */
+      .tool-header {
+        margin-bottom: var(--space-5);
+      }
+
+      .tool-header h1 {
+        font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+        font-weight: 680;
+        letter-spacing: -0.02em;
+      }
+
+      .privacy {
+        align-items: flex-start;
+        color: var(--muted);
+        display: flex;
+        gap: var(--space-2);
+        margin-top: var(--space-2);
+      }
+
+      .privacy .icon {
+        margin-top: 0.125rem;
+      }
+
+      /* Drop zone: the mat, in a quiet tint. */
+      .drop {
+        align-items: center;
+        background-color: var(--accent-soft);
+        background-image:
+          linear-gradient(var(--drop-grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--drop-grid) 1px, transparent 1px);
+        background-size: 1.5rem 1.5rem;
+        border: 2px dashed var(--accent);
+        border-radius: var(--radius-m);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        justify-content: center;
+        min-height: 16rem;
+        padding: var(--space-6) var(--space-4);
+        text-align: center;
+      }
+
+      .drop > .icon {
+        color: var(--accent);
+        height: 3rem;
+        stroke-width: 1.25;
+        width: 3rem;
+      }
+
+      .drop .prompt {
+        font-size: var(--text-l);
+        font-weight: 600;
+      }
+
+      .options {
+        align-items: center;
+        border: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin: var(--space-5) 0 0;
+        padding: 0;
+      }
+
+      .options legend {
+        color: var(--muted);
+        font-size: var(--text-s);
+        margin-bottom: var(--space-2);
+        padding: 0;
+      }
+
+      .options label {
+        align-items: center;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-s);
+        cursor: pointer;
+        display: inline-flex;
+        font-size: var(--text-s);
+        gap: var(--space-2);
+        min-height: 2.25rem;
+        padding: 0 var(--space-3);
+      }
+
+      .options label:has(:checked) {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        accent-color: var(--accent);
+        margin: 0;
+      }
+
+      /* Results: the answer first */
+      .answer {
+        background: var(--surface-raised);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-m);
+        box-shadow: var(--shadow);
+        margin-bottom: var(--space-6);
+        padding: var(--space-5);
+      }
+
+      .answer-head {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3) var(--space-4);
+        justify-content: space-between;
+        margin-bottom: var(--space-4);
+      }
+
+      .answer-head h2 {
+        font-size: var(--text-l);
+        overflow-wrap: anywhere;
+      }
+
+      .tiles {
+        display: grid;
+        gap: var(--space-3);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+        list-style: none;
+        padding: 0;
+      }
+
+      .tile {
+        background: var(--surface-sunken);
+        border-radius: var(--radius-s);
+        padding: var(--space-4);
+      }
+
+      .tile a {
+        color: inherit;
+        font-size: var(--text-s);
+        font-weight: 600;
+      }
+
+      .tile .word {
+        align-items: center;
+        display: flex;
+        font-size: var(--text-xl);
+        font-weight: 680;
+        gap: var(--space-2);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin: var(--space-2) 0 var(--space-1);
+      }
+
+      .word .icon {
+        height: 1.75rem;
+        stroke-width: 2;
+        width: 1.75rem;
+      }
+
+      .tile .detail {
+        font-size: var(--text-s);
+      }
+
+      .tile[data-result="pass"] {
+        background: var(--good-soft);
+      }
+
+      .tile[data-result="fail"] {
+        background: var(--critical-soft);
+      }
+
+      [data-result="pass"] .word,
+      .state[data-result="pass"] {
+        color: var(--good-ink);
+      }
+
+      [data-result="fail"] .word,
+      .state[data-result="fail"] {
+        color: var(--critical-ink);
+      }
+
+      .state {
+        align-items: center;
+        color: var(--muted);
+        display: inline-flex;
+        font-size: var(--text-s);
+        font-weight: 600;
+        gap: var(--space-1);
+        white-space: nowrap;
+      }
+
+      /* Findings */
+      .findings {
+        display: grid;
+        gap: var(--space-2);
+        list-style: none;
+        padding: 0;
+      }
+
+      .finding {
+        align-items: flex-start;
+        background: var(--surface-sunken);
+        border-radius: var(--radius-s);
+        display: flex;
+        gap: var(--space-2);
+        padding: var(--space-3);
+      }
+
+      .finding .icon {
+        margin-top: 0.125rem;
+      }
+
+      .finding[data-severity="error"] {
+        background: var(--critical-soft);
+      }
+
+      .finding[data-severity="error"] .icon,
+      .finding[data-severity="error"] strong {
+        color: var(--critical-ink);
+      }
+
+      .finding[data-severity="warning"] {
+        background: var(--warning-soft);
+      }
+
+      .finding[data-severity="warning"] .icon,
+      .finding[data-severity="warning"] strong {
+        color: var(--warning-ink);
+      }
+
+      .answer .findings {
+        margin-top: var(--space-3);
+      }
+
+      /* Results: section list beside the details */
+      .report {
+        display: grid;
+        gap: var(--space-5);
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sections ul {
+        display: flex;
+        gap: var(--space-1);
+        list-style: none;
+        overflow-x: auto;
+        padding: var(--space-1);
+      }
+
+      .sections a {
+        align-items: center;
+        border-radius: var(--radius-s);
+        color: var(--muted);
+        display: flex;
+        font-size: var(--text-s);
+        min-height: 2rem;
+        padding: 0 var(--space-3);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .sections a:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      @media (min-width: 64rem) {
+        .report {
+          grid-template-columns: 11rem minmax(0, 1fr);
+        }
+
+        .sections {
+          align-self: start;
+          position: sticky;
+          top: var(--space-4);
+        }
+
+        .sections ul {
+          flex-direction: column;
+        }
+      }
+
+      .cards {
+        display: grid;
+        gap: var(--space-4);
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .card {
+        background: var(--surface-raised);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-m);
+        box-shadow: var(--shadow);
+        display: grid;
+        gap: var(--space-4);
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-5);
+        scroll-margin-top: var(--space-4);
+      }
+
+      .card:target {
+        border-color: var(--accent);
+      }
+
+      .item {
+        display: grid;
+        gap: var(--space-3);
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .item + .item {
+        border-top: 1px solid var(--line);
+        padding-top: var(--space-4);
+      }
+
+      .item-head {
+        align-items: baseline;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1) var(--space-3);
+        justify-content: space-between;
+      }
+
+      .item-head h3 {
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 40rem) {
+        .answer,
+        .card,
+        .tool {
+          padding: var(--space-4);
+        }
+      }
+
+      .pairs {
+        column-gap: var(--space-5);
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        row-gap: var(--space-2);
+      }
+
+      .pairs dt {
+        color: var(--muted);
+      }
+
+      .pairs dd {
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 30rem) {
+        .pairs {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 0;
+        }
+
+        .pairs dd {
+          margin-bottom: var(--space-2);
+        }
+      }
+
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: var(--space-3);
+      }
+
+      summary {
+        color: var(--muted);
+        cursor: pointer;
+        font-size: var(--text-s);
+        font-weight: 550;
+        min-height: 1.5rem;
+      }
+
+      summary:hover {
+        color: var(--accent);
+      }
+
+      details > :not(summary) {
+        margin-top: var(--space-3);
+      }
+
+      details ol {
+        padding-left: var(--space-5);
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+      }
+
+      table {
+        border-collapse: collapse;
+        font-size: var(--text-s);
+        font-variant-numeric: tabular-nums;
+        width: 100%;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: var(--space-2) var(--space-4) var(--space-2) 0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      tr:last-child > * {
+        border-bottom: 0;
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 550;
+        white-space: nowrap;
+      }
+
+      tr:target,
+      .fields li:target {
+        background: var(--accent-soft);
+      }
+
+      .fields {
+        display: grid;
+        gap: var(--space-1);
+        padding-left: var(--space-6);
+      }
+
+      .fields .used {
+        color: var(--muted);
+        font-size: var(--text-s);
+      }
+
+      .fields li::marker {
+        color: var(--muted);
+        font-size: var(--text-s);
+      }
+
+      .fields pre {
+        margin: var(--space-1) 0 var(--space-3);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+
+        .button,
+        .tool,
+        .sections a {
+          transition:
+            background-color 0.15s,
+            border-color 0.15s,
+            box-shadow 0.15s,
+            translate 0.15s;
+        }
+
+        .tool:has(a:hover) {
+          translate: 0 -2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true">
+      <symbol id="i-brand" viewBox="0 0 24 24">
+        <path d="M12 2.5 21 7l-9 4.5L3 7z" />
+        <path d="m3 12 9 4.5L21 12" />
+        <path d="m3 17 9 4.5L21 17" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3.5 7 8.5 6 8.5-6" />
+      </symbol>
+      <symbol id="i-zip" viewBox="0 0 24 24">
+        <path d="M4 8h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+        <path d="M3 4h18v4H3z" />
+        <path d="M12 8v2m0 2v2m-1.5 0h3v3h-3z" />
+      </symbol>
+      <symbol id="i-pdf" viewBox="0 0 24 24">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5M9 13h6M9 17h4" />
+      </symbol>
+      <symbol id="i-report" viewBox="0 0 24 24">
+        <path d="M4 4v16h16" />
+        <path d="M8 16v-4m4 4V7m4 9v-6" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </symbol>
+      <symbol id="i-pass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12.5 2.7 2.7L16 9.5" />
+      </symbol>
+      <symbol id="i-fail" viewBox="0 0 24 24">
+        <path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z" />
+        <path d="m9 9 6 6m0-6-6 6" />
+      </symbol>
+      <symbol id="i-none" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12h8" />
+      </symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24">
+        <path d="M12 4 21 20H3z" />
+        <path d="M12 10v4m0 3v.01" />
+      </symbol>
+    </svg>
+
+    <aside class="mock" aria-label="Mock-up controls">
+      <strong>Mock-up, not the live site</strong>
+      <nav aria-label="Mock-up pages">
+        <a href="#home">Home</a>
+        <a href="#mail">Mail: start</a>
+        <a href="#result">Mail: results</a>
+      </nav>
+      <fieldset>
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" id="theme-system" checked /> System</label>
+        <label><input type="radio" name="theme" id="theme-light" /> Light</label>
+        <label><input type="radio" name="theme" id="theme-dark" /> Dark</label>
+      </fieldset>
+    </aside>
+
+    <main class="page" id="home">
+      <div class="site-bar">
+        <a class="brand" href="#home">
+          <svg class="icon" aria-hidden="true"><use href="#i-brand" /></svg>
+          benchside
+        </a>
+        <a href="https://github.com/photom/benchside">Source on GitHub</a>
+      </div>
+
+      <header class="hero">
+        <div>
+          <h1>Take files apart without sending them anywhere</h1>
+          <p>
+            Browser-only tools for taking apart emails, ZIPs, PDFs and more. Your files never leave
+            your machine.
+          </p>
+        </div>
+        <svg class="exploded" width="410" height="300" viewBox="0 0 410 300" aria-hidden="true">
+          <path class="axis" d="M30 62v180M270 62v180" />
+          <path class="sheet" d="m150 190 120 52-120 52L30 242z" />
+          <path class="mark" d="m150 271 17 7.5-17 7.5-17-7.5z" />
+          <path class="sheet" d="m150 130 120 52-120 52L30 182z" />
+          <path class="mark" d="m86 194 66 28.6M121 194.5l48 20.8" />
+          <path class="sheet" d="m150 70 120 52-120 52L30 122z" />
+          <ellipse class="mark" cx="150" cy="150" rx="22" ry="9.5" />
+          <path class="sheet top" d="m150 10 120 52-120 52L30 62z" />
+          <path
+            class="mark top"
+            d="m138 31 78 33.8M114 41.2l48 20.8M90 51.6l78 33.8M66 62l42 18.2"
+          />
+          <path class="axis" d="M270 62h26M270 122h26M270 182h26M270 242h26" />
+          <text x="302" y="66">header</text>
+          <text x="302" y="126">signatures</text>
+          <text x="302" y="186">body</text>
+          <text x="302" y="246">attachments</text>
+        </svg>
+      </header>
+
+      <ul class="tools">
+        <li class="tool">
+          <span class="badge"
+            ><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg
+          ></span>
+          <div>
+            <h2><a class="tool-link" href="#mail">Mail analyzer</a></h2>
+            <p>
+              Checks SPF, DKIM, DMARC, and ARC for one message and shows the header fields each
+              check read.
+            </p>
+            <dl class="facts">
+              <dt>Opens</dt>
+              <dd><code>.eml</code></dd>
+              <dt>Sends</dt>
+              <dd>DNS lookups of domain names only</dd>
+            </dl>
+          </div>
+        </li>
+        <li class="tool">
+          <span class="badge"
+            ><svg class="icon" aria-hidden="true"><use href="#i-zip" /></svg
+          ></span>
+          <div>
+            <h2><a class="tool-link" href="#home">ZIP analyzer</a></h2>
+            <p>
+              Lists entries, compares local and central headers, opens nested archives, and shows
+              the bytes.
+            </p>
+            <dl class="facts">
+              <dt>Opens</dt>
+              <dd><code>.zip .jar .apk .docx .xlsx</code> and more</dd>
+              <dt>Sends</dt>
+              <dd>Nothing</dd>
+            </dl>
+          </div>
+        </li>
+        <li class="tool">
+          <span class="badge"
+            ><svg class="icon" aria-hidden="true"><use href="#i-pdf" /></svg
+          ></span>
+          <div>
+            <h2><a class="tool-link" href="#home">PDF analyzer</a></h2>
+            <p>
+              Shows revisions, objects, pages, and every action and script, without running any of
+              them.
+            </p>
+            <dl class="facts">
+              <dt>Opens</dt>
+              <dd><code>.pdf</code></dd>
+              <dt>Sends</dt>
+              <dd>Nothing</dd>
+            </dl>
+          </div>
+        </li>
+        <li class="tool">
+          <span class="badge"
+            ><svg class="icon" aria-hidden="true"><use href="#i-report" /></svg
+          ></span>
+          <div>
+            <h2><a class="tool-link" href="#home">DMARC aggregate report analyzer</a></h2>
+            <p>
+              Reads a folder of rua reports and shows who sends mail as your domain and whether it
+              is ready for reject.
+            </p>
+            <dl class="facts">
+              <dt>Opens</dt>
+              <dd><code>.xml .gz .zip .tar</code> or a folder</dd>
+              <dt>Sends</dt>
+              <dd>Nothing, unless you turn on host-name lookup</dd>
+            </dl>
+          </div>
+        </li>
+      </ul>
+    </main>
+
+    <main class="page" id="mail">
+      <div class="site-bar">
+        <a class="brand" href="#home">
+          <svg class="icon" aria-hidden="true"><use href="#i-brand" /></svg>
+          benchside
+        </a>
+      </div>
+      <header class="tool-header">
+        <h1>Mail analyzer</h1>
+        <p class="privacy">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+          Your message stays in this browser. Only DNS lookups of domain names go out, over
+          DNS-over-HTTPS.
+        </p>
+      </header>
+      <div class="drop">
+        <svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>
+        <p class="prompt">Drop an .eml file here</p>
+        <a class="button main" href="#result">Choose a file</a>
+      </div>
+      <fieldset class="options">
+        <legend>DMARC versions to check</legend>
+        <label><input type="checkbox" checked /> RFC 9989 (DMARCbis)</label>
+        <label><input type="checkbox" checked /> RFC 7489 (DMARC1)</label>
+      </fieldset>
+    </main>
+
+    <main class="page" id="result">
+      <div class="site-bar">
+        <a class="brand" href="#home">
+          <svg class="icon" aria-hidden="true"><use href="#i-brand" /></svg>
+          benchside
+        </a>
+      </div>
+      <header class="tool-header">
+        <h1>Mail analyzer</h1>
+        <p class="privacy">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+          Your message stays in this browser. Only DNS lookups of domain names go out, over
+          DNS-over-HTTPS.
+        </p>
+      </header>
+
+      <section class="answer" aria-label="Summary">
+        <div class="answer-head">
+          <h2>invoice-1042.eml</h2>
+          <a class="button" href="#mail">Open another file</a>
+        </div>
+        <ul class="tiles">
+          <li class="tile" data-result="pass">
+            <a href="#spf">SPF</a>
+            <p class="word">
+              <svg class="icon" aria-hidden="true"><use href="#i-pass" /></svg> Pass
+            </p>
+            <p class="detail">lists.example.org</p>
+          </li>
+          <li class="tile" data-result="pass">
+            <a href="#dkim">DKIM</a>
+            <p class="word">
+              <svg class="icon" aria-hidden="true"><use href="#i-pass" /></svg> Pass
+            </p>
+            <p class="detail">1 pass, 1 fail</p>
+          </li>
+          <li class="tile" data-result="fail">
+            <a href="#dmarc-9989">DMARC (RFC 9989)</a>
+            <p class="word">
+              <svg class="icon" aria-hidden="true"><use href="#i-fail" /></svg> Fail
+            </p>
+            <p class="detail">disposition quarantine</p>
+          </li>
+          <li class="tile" data-result="fail">
+            <a href="#dmarc-7489">DMARC (RFC 7489)</a>
+            <p class="word">
+              <svg class="icon" aria-hidden="true"><use href="#i-fail" /></svg> Fail
+            </p>
+            <p class="detail">disposition quarantine</p>
+          </li>
+          <li class="tile" data-result="pass">
+            <a href="#arc">ARC</a>
+            <p class="word">
+              <svg class="icon" aria-hidden="true"><use href="#i-pass" /></svg> Pass
+            </p>
+            <p class="detail">1 set</p>
+          </li>
+        </ul>
+        <ul class="findings">
+          <li class="finding" data-severity="error">
+            <svg class="icon" aria-hidden="true"><use href="#i-fail" /></svg>
+            <p>
+              <strong>Error:</strong> DKIM signature 2 (example.com): The body hash does not match
+              bh=: the body was changed. (<a href="#field-9">header field 9</a>)
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <div class="report">
+        <nav class="sections" aria-label="Sections of this report">
+          <ul>
+            <li><a href="#delivery">Delivery details</a></li>
+            <li><a href="#receiver">Receiver results</a></li>
+            <li><a href="#spf">SPF</a></li>
+            <li><a href="#dkim">DKIM</a></li>
+            <li><a href="#dmarc-9989">DMARC (RFC 9989)</a></li>
+            <li><a href="#dmarc-7489">DMARC (RFC 7489)</a></li>
+            <li><a href="#arc">ARC</a></li>
+            <li><a href="#fields">Header fields</a></li>
+            <li><a href="#dns">DNS queries</a></li>
+          </ul>
+        </nav>
+
+        <div class="cards">
+          <section class="card" id="delivery">
+            <h2>Delivery details</h2>
+            <dl class="pairs">
+              <dt>Client IP</dt>
+              <dd><code>192.0.2.25</code> <a href="#field-3">Header field 3</a></dd>
+              <dt>HELO</dt>
+              <dd><code>mx1.lists.example.org</code> <a href="#field-3">Header field 3</a></dd>
+              <dt>MAIL FROM</dt>
+              <dd><code>bounces@lists.example.org</code> <a href="#field-1">Header field 1</a></dd>
+            </dl>
+          </section>
+
+          <section class="card" id="receiver">
+            <h2>Receiver results</h2>
+            <div class="item">
+              <div class="item-head">
+                <h3>mx.example.net</h3>
+                <span class="state" data-result="pass"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-pass" /></svg> Trusted</span
+                >
+              </div>
+              <pre>
+spf=pass smtp.mailfrom=lists.example.org
+dkim=pass header.d=lists.example.org
+dkim=fail header.d=example.com
+dmarc=fail header.from=example.com</pre
+              >
+              <p><a href="#field-2">Header field 2</a></p>
+            </div>
+          </section>
+
+          <section class="card" id="spf">
+            <h2>SPF</h2>
+            <div class="item">
+              <div class="item-head">
+                <h3>MAIL FROM: lists.example.org</h3>
+                <span class="state" data-result="pass"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-pass" /></svg> Pass</span
+                >
+              </div>
+              <dl class="pairs">
+                <dt>Sender</dt>
+                <dd>bounces@lists.example.org</dd>
+                <dt>Record</dt>
+                <dd>
+                  <code>v=spf1 ip4:192.0.2.16/28 -all</code> <a href="#dns-q1">DNS q1</a>
+                </dd>
+                <dt>Matched</dt>
+                <dd><code>ip4:192.0.2.16/28</code></dd>
+                <dt>Limits</dt>
+                <dd>0 / 10 DNS-querying terms, 0 / 2 void lookups</dd>
+              </dl>
+            </div>
+            <div class="item">
+              <div class="item-head">
+                <h3>HELO: mx1.lists.example.org</h3>
+                <span class="state"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-none" /></svg> None</span
+                >
+              </div>
+              <p class="muted">No SPF record. <a href="#dns-q2">DNS q2</a></p>
+            </div>
+          </section>
+
+          <section class="card" id="dkim">
+            <h2>DKIM</h2>
+            <div class="item">
+              <div class="item-head">
+                <h3>Signature 1: lists.example.org</h3>
+                <span class="state" data-result="pass"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-pass" /></svg> Pass</span
+                >
+              </div>
+              <p>
+                Selector <code>list2026</code>, <a href="#field-7">header field 7</a>, key
+                <a href="#dns-q3">DNS q3</a>
+              </p>
+            </div>
+            <div class="item">
+              <div class="item-head">
+                <h3>Signature 2: example.com</h3>
+                <span class="state" data-result="fail"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-fail" /></svg> Fail</span
+                >
+              </div>
+              <p>
+                Selector <code>mail</code>, <a href="#field-9">header field 9</a>, key
+                <a href="#dns-q4">DNS q4</a>
+              </p>
+              <ul class="findings">
+                <li class="finding" data-severity="warning">
+                  <svg class="icon" aria-hidden="true"><use href="#i-warning" /></svg>
+                  <p>
+                    <strong>Warning:</strong> From is not oversigned, so another From field could be added. (<a href="#field-9">header field 9</a>)
+                  </p>
+                </li>
+                <li class="finding" data-severity="warning">
+                  <svg class="icon" aria-hidden="true"><use href="#i-warning" /></svg>
+                  <p>
+                    <strong>Warning:</strong> Not signed: Message-ID. (<a href="#field-14">header field 14</a>)
+                  </p>
+                </li>
+                <li class="finding" data-severity="error">
+                  <svg class="icon" aria-hidden="true"><use href="#i-fail" /></svg>
+                  <p>
+                    <strong>Error:</strong> The body hash does not match bh=: the body was changed.
+                  </p>
+                </li>
+              </ul>
+              <details open>
+                <summary>Canonicalized body (75 bytes)</summary>
+                <dl class="pairs">
+                  <dt>Computed</dt>
+                  <dd><code>RO1YEFtqBXZQeXzogbyQbvAGFv1l3x3x4bPyOa7UtiI=</code></dd>
+                  <dt>Expected (bh=)</dt>
+                  <dd><code>t2EdqUXuAv2ua3RX/YF0AeW/yUJ7YRq7wq97b0RKYFk=</code></dd>
+                </dl>
+                <pre>
+Hello,
+
+Invoice 1042 is due on Friday.
+--
+billing-users mailing list</pre
+                >
+              </details>
+            </div>
+            <details>
+              <summary>How this is checked</summary>
+              <ol>
+                <li>Parse the DKIM-Signature tags (RFC 6376 §3.2, RFC 6376 §3.5)</li>
+                <li>Validate the signature field (RFC 6376 §6.1.1)</li>
+                <li>Accept only allowed algorithms (RFC 8301 §3.1, RFC 8463)</li>
+                <li>Get the public key (RFC 6376 §6.1.2, RFC 6376 §3.6.2)</li>
+              </ol>
+            </details>
+          </section>
+
+          <section class="card" id="dmarc-9989">
+            <h2>DMARC (RFC 9989, DMARCbis)</h2>
+            <div class="item">
+              <div class="item-head">
+                <h3>example.com</h3>
+                <span class="state" data-result="fail"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-fail" /></svg> Fail</span
+                >
+              </div>
+              <dl class="pairs">
+                <dt>Record</dt>
+                <dd>
+                  <code>v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com</code>
+                  <a href="#dns-q5">DNS q5</a>
+                </dd>
+                <dt>Policy</dt>
+                <dd>quarantine</dd>
+                <dt>Disposition</dt>
+                <dd>quarantine</dd>
+              </dl>
+              <section class="table-scroll" aria-label="Alignment">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Identifier</th>
+                      <th>Domain</th>
+                      <th>Result</th>
+                      <th>Alignment</th>
+                      <th>Aligned</th>
+                      <th>Counts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>SPF</td>
+                      <td>lists.example.org</td>
+                      <td>Pass</td>
+                      <td>relaxed</td>
+                      <td>no</td>
+                      <td>no</td>
+                    </tr>
+                    <tr>
+                      <td>DKIM</td>
+                      <td>lists.example.org</td>
+                      <td>Pass</td>
+                      <td>relaxed</td>
+                      <td>no</td>
+                      <td>no</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+            </div>
+          </section>
+
+          <section class="card" id="dmarc-7489">
+            <h2>DMARC (RFC 7489, DMARC1)</h2>
+            <div class="item">
+              <div class="item-head">
+                <h3>example.com</h3>
+                <span class="state" data-result="fail"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-fail" /></svg> Fail</span
+                >
+              </div>
+              <dl class="pairs">
+                <dt>Policy</dt>
+                <dd>quarantine</dd>
+                <dt>Disposition</dt>
+                <dd>quarantine</dd>
+              </dl>
+            </div>
+          </section>
+
+          <section class="card" id="arc">
+            <h2>ARC</h2>
+            <div class="item">
+              <div class="item-head">
+                <h3>Hop 1: lists.example.org</h3>
+                <span class="state" data-result="pass"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-pass" /></svg> Pass</span
+                >
+              </div>
+              <p>Every hop's message signature still verifies.</p>
+              <dl class="pairs">
+                <dt>Time</dt>
+                <dd>2026-12-21 09:14:07 UTC</dd>
+                <dt>Results at this hop</dt>
+                <dd>
+                  <code>spf=pass; dkim=pass; dmarc=pass</code>
+                  <a href="#field-6">Header field 6</a>
+                </dd>
+              </dl>
+            </div>
+          </section>
+
+          <section class="card" id="fields">
+            <h2>15 header fields</h2>
+            <ol class="fields">
+              <li id="field-1">
+                Return-Path <span class="used">Read by: Delivery details</span>
+                <pre>&lt;bounces@lists.example.org&gt;</pre>
+              </li>
+              <li id="field-2">
+                Authentication-Results <span class="used">Read by: Receiver results</span>
+              </li>
+              <li id="field-3">
+                Received <span class="used">Read by: Delivery details</span>
+                <pre>
+from mx1.lists.example.org (mx1.lists.example.org [192.0.2.25]) by mx.example.net; Mon, 21 Dec 2026 09:14:09 +0000</pre
+                >
+              </li>
+              <li id="field-4">ARC-Seal <span class="used">Read by: ARC</span></li>
+              <li id="field-5">ARC-Message-Signature <span class="used">Read by: ARC</span></li>
+              <li id="field-6">
+                ARC-Authentication-Results <span class="used">Read by: ARC</span>
+              </li>
+              <li id="field-7">DKIM-Signature <span class="used">Read by: DKIM</span></li>
+              <li id="field-8">Received</li>
+              <li id="field-9">
+                DKIM-Signature <span class="used">Read by: DKIM</span>
+                <pre>
+v=1; a=rsa-sha256; c=relaxed/simple; d=example.com; s=mail; h=from:to:subject:date; bh=t2EdqUXuAv2ua3RX/YF0AeW/yUJ7YRq7wq97b0RKYFk=; b=…</pre
+                >
+              </li>
+              <li id="field-10">
+                From <span class="used">Read by: DKIM, DMARC, ARC</span>
+                <pre>Billing &lt;billing@example.com&gt;</pre>
+              </li>
+              <li id="field-11">To <span class="used">Read by: DKIM, ARC</span></li>
+              <li id="field-12">Subject <span class="used">Read by: DKIM, ARC</span></li>
+              <li id="field-13">Date <span class="used">Read by: DKIM, ARC</span></li>
+              <li id="field-14">Message-ID</li>
+              <li id="field-15">List-Id</li>
+            </ol>
+          </section>
+
+          <section class="card" id="dns">
+            <h2>DNS queries</h2>
+            <section class="table-scroll" aria-label="DNS queries">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Result</th>
+                    <th>Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr id="dns-q1">
+                    <td>q1</td>
+                    <td>lists.example.org</td>
+                    <td>TXT</td>
+                    <td>NOERROR</td>
+                    <td>SPF record for lists.example.org</td>
+                  </tr>
+                  <tr id="dns-q2">
+                    <td>q2</td>
+                    <td>mx1.lists.example.org</td>
+                    <td>TXT</td>
+                    <td>NOERROR</td>
+                    <td>SPF record for mx1.lists.example.org</td>
+                  </tr>
+                  <tr id="dns-q3">
+                    <td>q3</td>
+                    <td>list2026._domainkey.lists.example.org</td>
+                    <td>TXT</td>
+                    <td>NOERROR</td>
+                    <td>DKIM key for list2026._domainkey.lists.example.org</td>
+                  </tr>
+                  <tr id="dns-q4">
+                    <td>q4</td>
+                    <td>mail._domainkey.example.com</td>
+                    <td>TXT</td>
+                    <td>NOERROR</td>
+                    <td>DKIM key for mail._domainkey.example.com</td>
+                  </tr>
+                  <tr id="dns-q5">
+                    <td>q5</td>
+                    <td>_dmarc.example.com</td>
+                    <td>TXT</td>
+                    <td>NOERROR</td>
+                    <td>DMARC record for example.com</td>
+                  </tr>
+                  <tr id="dns-q6">
+                    <td>q6</td>
+                    <td>_dmarc.com</td>
+                    <td>TXT</td>
+                    <td>NXDOMAIN</td>
+                    <td>DMARC record for com</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

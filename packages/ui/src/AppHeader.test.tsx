@@ -27,6 +27,13 @@ describe('Site header (SITE-1)', () => {
     expect(header.querySelector('.privacy')?.textContent).toBe('Your file stays in this browser.');
   });
 
+  it('SITE-13: given the header, when shown, then its icons are hidden from assistive technology', () => {
+    const header = mount(<AppHeader title="T" privacy="P" />);
+    const icons = [...header.querySelectorAll('svg')];
+    expect(icons).toHaveLength(2);
+    for (const icon of icons) expect(icon.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('SITE-1: given extra lines, when shown, then they follow the privacy line inside the header', () => {
     const header = mount(
       <AppHeader title="T" privacy="P">

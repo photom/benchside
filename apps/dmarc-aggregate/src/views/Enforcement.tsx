@@ -12,7 +12,7 @@ export function Enforcement({ domains }: { domains: readonly DomainEnforcement[]
         const s = STATUS[d.status];
         const p = d.policy;
         return (
-          <article key={d.domain}>
+          <article key={d.domain} class="item">
             <h3>{d.domain}</h3>
             {p && (
               <p>

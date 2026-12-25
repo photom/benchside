@@ -124,18 +124,30 @@ export function App({ host }: { host: DmarcHost }) {
       {state.shown && <Summary view={state.shown.view} partial={partialLabel(state)} />}
       {state.shown && (
         <div class="charts">
-          <DailyColumns
-            days={state.shown.view.timeline}
-            undated={state.shown.view.undatedMessages}
-            earlier={state.shown.view.earlierMessages}
-          />
-          <PassRate days={state.shown.view.timeline} />
-          <PathBar totals={state.shown.view.totals} onFocus={(f) => choose(state.filters, f)} />
-          <CauseBars totals={state.shown.view.totals} onFocus={(f) => choose(state.filters, f)} />
+          <div class="card">
+            <DailyColumns
+              days={state.shown.view.timeline}
+              undated={state.shown.view.undatedMessages}
+              earlier={state.shown.view.earlierMessages}
+            />
+          </div>
+          <div class="card">
+            <PassRate days={state.shown.view.timeline} />
+          </div>
+          <div class="card">
+            <PathBar totals={state.shown.view.totals} onFocus={(f) => choose(state.filters, f)} />
+          </div>
+          <div class="card">
+            <CauseBars totals={state.shown.view.totals} onFocus={(f) => choose(state.filters, f)} />
+          </div>
         </div>
       )}
       {state.shown && <Enforcement domains={state.shown.view.domains} />}
-      {state.shown && <ReporterBars rows={state.shown.view.reporters} />}
+      {state.shown && (
+        <div class="card">
+          <ReporterBars rows={state.shown.view.reporters} />
+        </div>
+      )}
       {state.shown && <Reporters rows={state.shown.view.reporters} />}
       {state.shown && <Formats rows={state.shown.view.formats} />}
       {state.shown && (

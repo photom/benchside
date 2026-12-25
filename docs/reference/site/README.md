@@ -1,6 +1,6 @@
 # Site-wide UI specification
 
-Exact behavior shared by every benchside page. Why: [REQ-SITE-001](../../explanation/requirements/REQ-SITE-001-one-look.md). How it is built: [UI design system](../../explanation/ui-design-system.md).
+Exact behavior shared by every benchside page. Why: [REQ-SITE-001](../../explanation/requirements/REQ-SITE-001-one-look.md), [REQ-SITE-002](../../explanation/requirements/REQ-SITE-002-answer-first.md). How it is built: [UI design system](../../explanation/ui-design-system.md).
 
 Each rule has an ID (for example `SITE-3`). Test scenarios cite these IDs.
 
@@ -22,7 +22,20 @@ Each rule has an ID (for example `SITE-3`). Test scenarios cite these IDs.
 
 | ID | Rule |
 |---|---|
-| SITE-3 | Home lists every tool as a card: the tool's name as a link to the tool, then one sentence on what it does. |
+| SITE-3 | Home lists every tool as a card: the tool's name as a link to the tool, one sentence on what it does, and two facts, "Opens" and "Sends", with the text below. |
+
+| Tool | Opens | Sends |
+|---|---|---|
+| Mail | `.eml` | DNS lookups of domain names only |
+| ZIP | `.zip .jar .apk .docx .xlsx` and more | Nothing |
+| PDF | `.pdf` | Nothing |
+| DMARC aggregate | `.xml .gz .zip .tar` or a folder | Nothing, unless you turn on host-name lookup |
+
+## Drop zone
+
+| ID | Rule |
+|---|---|
+| SITE-12 | The mail, ZIP, and PDF drop zones have two states. Before a file is chosen: a prompt that names the file kind, and the button "Choose a file". After: the name of the last chosen file, and the button "Open another file". Both states take a dropped file and open the picker on a click anywhere in the zone. The change keeps keyboard focus on the file picker. Results and errors on the page always belong to the named file: a slower answer for an earlier file is dropped, and a file that could not be read leaves nothing to analyze again. |
 
 ## Text size
 
@@ -35,7 +48,8 @@ Each rule has an ID (for example `SITE-3`). Test scenarios cite these IDs.
 | ID | Rule |
 |---|---|
 | SITE-4 | Every page follows `prefers-color-scheme`: the light theme by default, the dark theme when the system asks for dark. |
-| SITE-5 | In both themes, against the page surface: text colors reach 4.5:1, control borders and the focus ring reach 3:1 (WCAG 1.4.3, 1.4.11). Status color always sits beside a word that names the status (WCAG 1.4.1). |
+| SITE-5 | In both themes, text colors reach 4.5:1 and control borders and the focus ring reach 3:1 on every surface they are drawn on: page, card, sunken, and tinted (WCAG 1.4.3, 1.4.11). Status color always sits beside a word that names the status (WCAG 1.4.1). |
+| SITE-13 | Icons are decoration. Each sits beside the words it stands for and is hidden from assistive technology. |
 
 ## Keyboard and targets
 

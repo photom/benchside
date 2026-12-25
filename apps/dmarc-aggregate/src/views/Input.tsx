@@ -1,3 +1,4 @@
+import { Icon } from '@benchside/ui';
 import { useState } from 'preact/hooks';
 import { fromDrop, fromFolderPicker, fromPicker, type Picked } from '../input/collect.ts';
 
@@ -34,38 +35,41 @@ export function Input({
         );
       }}
     >
-      <p>
-        Drop files or folders here. XML, .gz, .zip, .tar, .tar.gz, or a folder of them. Aggregate
-        reports only.
+      <Icon name="report" />
+      <p class="prompt">Drop files or folders here</p>
+      <p class="note">
+        XML, .gz, .zip, .tar, .tar.gz, or a folder of them. Aggregate reports only.
       </p>
-      <label class="button">
-        Add files
-        <input
-          type="file"
-          multiple
-          onChange={(e) => {
-            const files = fromPicker(e.currentTarget.files ?? []);
-            e.currentTarget.value = '';
-            if (files.length > 0) onAdd(files);
-          }}
-        />
-      </label>
-      <label class="button">
-        Add folder
-        <input
-          type="file"
-          // @ts-expect-error webkitdirectory is not in Preact's attribute types
-          webkitdirectory=""
-          onChange={(e) => {
-            const files = fromFolderPicker(e.currentTarget.files ?? []);
-            e.currentTarget.value = '';
-            if (files.length > 0) onAdd(files);
-          }}
-        />
-      </label>
-      <button type="button" onClick={onClear}>
-        Clear
-      </button>
+      <div class="actions">
+        <label class="button main">
+          Add files
+          <input
+            type="file"
+            multiple
+            onChange={(e) => {
+              const files = fromPicker(e.currentTarget.files ?? []);
+              e.currentTarget.value = '';
+              if (files.length > 0) onAdd(files);
+            }}
+          />
+        </label>
+        <label class="button">
+          Add folder
+          <input
+            type="file"
+            // @ts-expect-error webkitdirectory is not in Preact's attribute types
+            webkitdirectory=""
+            onChange={(e) => {
+              const files = fromFolderPicker(e.currentTarget.files ?? []);
+              e.currentTarget.value = '';
+              if (files.length > 0) onAdd(files);
+            }}
+          />
+        </label>
+        <button type="button" class="button" onClick={onClear}>
+          Clear
+        </button>
+      </div>
     </section>
   );
 }

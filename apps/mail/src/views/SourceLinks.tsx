@@ -8,7 +8,7 @@ export function SourceLinks({
 }) {
   return (
     <>
-      Header field <a href={`#field-${field + 1}`}>{field + 1}</a>
+      <a href={`#field-${field + 1}`}>Header field {field + 1}</a>
       {keyQueryId !== undefined && (
         <>
           {', key '}

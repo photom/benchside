@@ -1,4 +1,4 @@
-/* ZIP-only styles. Shared look: @benchside/ui/theme.css (0018). */
+/* ZIP-only styles. Shared look: @benchside/ui/theme.css (0018, 0020). */
 
 tr[data-selected="true"] {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -15,7 +15,7 @@ tr[data-differs="true"] {
 
 /* REQ-ZIP-008: the Options panel. */
 .options fieldset {
-  margin: var(--space-2) 0;
+  margin: var(--space-3) 0;
 }
 
 .options label {

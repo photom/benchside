@@ -21,7 +21,7 @@ export function HowChecked({ method }: { method: CitedMethod }) {
 /** CITE-3: every RFC the analyzer follows. */
 export function References() {
   return (
-    <section aria-label="References">
+    <section aria-label="References" class="card" id="references">
       <h2>References</h2>
       <ul>
         {REFERENCES.map((r) => (

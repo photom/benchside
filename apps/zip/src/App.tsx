@@ -121,7 +121,8 @@ export function App({ host }: { host: ZipHost }) {
         privacy="Your file stays in this browser. This page cannot connect anywhere."
       />
       <DropZone
-        label="Drop a ZIP file here, or choose one:"
+        icon="zip"
+        prompt="Drop a ZIP file here"
         accept=".zip,.jar,.war,.ear,.aar,.apk,.xpi,.epub,.docx,.xlsx,.pptx,.odt,.ods,.odp,.whl,.nupkg,.vsix,application/zip"
         onFile={(chosen) => void analyze(chosen)}
       />

@@ -78,9 +78,11 @@ The full layout above is the target. The page grows towards it method by method.
 
 ```mermaid
 flowchart TD
+  App --> Drop["DropZone<br/>prompt, then file row (SITE-12)"]
   App --> Options["Options<br/>DMARC modes"]
   Options -- "change re-runs the last file" --> App
-  App --> Summary["Summary<br/>one line per method (SUM-1, SUM-2, SUM-4, SUM-5)"]
+  App --> Summary["Summary<br/>one tile per line, then errors (PAGE-1, PAGE-2)"]
+  App --> Nav["SectionList<br/>one link per section (PAGE-3)"]
   App --> Delivery["DeliveryDetails<br/>client IP, HELO, MAIL FROM"]
   App --> Receiver[Receiver results]
   App --> Spf["SpfDetail<br/>one tree per identity"]
@@ -98,7 +100,9 @@ flowchart TD
 | Element | Shows | REQ |
 |---|---|---|
 | Options | DMARC modes as two checkboxes, RFC 9989 and RFC 7489, both checked by default. At least one stays checked. A change re-runs the analysis of the last file | DMARC-27 |
-| Summary | `DKIM: pass (1 pass, 1 fail)`; `none` without signatures. `ARC: pass (2 sets)`. `SPF: softfail`. `DMARC (RFC 9989): fail (disposition reject)`, and a second line for `DMARC (RFC 7489)` when that mode is selected. A `not-evaluated` reason comes before the counts: `ARC: not evaluated (offline; 1 set)` | REQ-MAIL-002, SUM-1, SUM-2, SUM-4, SUM-5 |
+| File row | The drop zone after a file is chosen: its name and "Open another file" (SITE-12). It shares one card with the summary | REQ-SITE-002 |
+| Summary | One tile per line: the method as a link to its section, the result in words with an icon, and a detail line. DKIM: "Pass", "1 pass, 1 fail"; "None" without signatures. ARC: "Pass", "2 sets". DMARC (RFC 9989): "Fail", "disposition reject", and a second tile for RFC 7489 when that mode is selected. A `not-evaluated` reason comes before the counts: "offline; 1 set". Under the tiles: up to 5 errors from all sections, each with its place | REQ-MAIL-002, PAGE-1, PAGE-2, PAGE-5, SUM-1, SUM-2, SUM-4, SUM-5 |
+| Section list | Links to the sections shown, beside them from 64 rem up, where it stays in view; above them in one scrolling row on narrower pages | PAGE-3, PAGE-4 |
 | Delivery details | Client IP, HELO, MAIL FROM, each with the header field and rule it came from (ENV-15), or "not found" | REQ-MAIL-009 |
 | SPF | Per identity (MAIL FROM, HELO): domain, result in words with its reason, counters (DNS terms / 10, void lookups / 2), findings, and the record tree: each record with its domain, each term with its outcome and DNS links; `include`/`redirect` nest; the matching term is marked | REQ-MAIL-003, SPF-18, SPF-19 |
 | DKIM card | `d=`, `s=`, result as text, the `not-evaluated` reason, findings with severity | REQ-MAIL-002, REQ-MAIL-004 |
@@ -113,6 +117,7 @@ flowchart TD
 | DNS log | Query ID, name, type, result, DNSSEC flag (`n/a` when no answer was received), cache hit, purpose | DNS-15 |
 
 - The heading, the drop zone, the options, and the results stack top to bottom without overlapping, at any width. A browser test checks their boxes.
-- Result words are always text; color is only a second cue.
+- Result words are always text; color and icon are only further cues (PAGE-5).
+- `views/sections.ts` decides which sections a report has. The section list and the tile links both read it; a test compares it with the page.
 - `not-evaluated` reads "Not evaluated (offline)", never like a failure.
 - Views live in `apps/mail/src/views/`; `summarizeDkim` (SUM-2) lives in the package.

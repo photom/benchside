@@ -90,6 +90,13 @@ describe('ZIP app', () => {
     );
   });
 
+  it('SITE-12: given the page, when an archive is chosen, then its name replaces the prompt', async () => {
+    mount();
+    expect(root.querySelector('.drop')?.textContent).toBe('Drop a ZIP file here Choose a file');
+    await choose(buildZip(simple()).bytes);
+    expect(root.querySelector('.drop')?.textContent).toBe('outer.zip Open another file');
+  });
+
   it('REQ-ZIP-002: given an archive, when chosen, then the summary and entries show its contents', async () => {
     mount();
     await choose(buildZip(simple()).bytes);

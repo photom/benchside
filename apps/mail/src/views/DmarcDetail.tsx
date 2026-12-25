@@ -1,12 +1,15 @@
 import type { DmarcMode, DmarcModeResult, DmarcResults } from '@benchside/mail';
 import { TableScroll } from '@benchside/ui';
+import { type ComponentChildren, Fragment } from 'preact';
 import { FindingList } from './Findings.tsx';
 import { HowChecked } from './HowChecked.tsx';
 import { resultText } from './labels.ts';
+import { ResultState } from './State.tsx';
+import { DMARC_NAMES } from './sections.ts';
 
-const SECTIONS: Record<DmarcMode, { label: string; title: string }> = {
-  rfc9989: { label: 'DMARC (RFC 9989)', title: 'DMARC (RFC 9989, DMARCbis)' },
-  rfc7489: { label: 'DMARC (RFC 7489)', title: 'DMARC (RFC 7489, DMARC1)' },
+const TITLES: Record<DmarcMode, string> = {
+  rfc9989: 'DMARC (RFC 9989, DMARCbis)',
+  rfc7489: 'DMARC (RFC 7489, DMARC1)',
 };
 
 /** One section per evaluated mode: result, record, policy, disposition, and alignment (REQ-MAIL-006). */
@@ -17,8 +20,8 @@ export function DmarcDetail({ dmarc }: { dmarc: DmarcResults }) {
         const mode = dmarc[key];
         if (!mode) return null;
         return (
-          <section key={key} aria-label={SECTIONS[key].label}>
-            <h2>{SECTIONS[key].title}</h2>
+          <section key={key} aria-label={DMARC_NAMES[key]} class="card" id={`dmarc-${key}`}>
+            <h2>{TITLES[key]}</h2>
             <Mode mode={mode} />
             <HowChecked method={key} />
           </section>
@@ -30,10 +33,10 @@ export function DmarcDetail({ dmarc }: { dmarc: DmarcResults }) {
 
 function Mode({ mode }: { mode: DmarcModeResult }) {
   return (
-    <article class="method-result" data-result={mode.result}>
-      <h3>
-        {mode.authorDomain ?? 'No author domain'}{' '}
-        <span class="result">{resultText(mode.result, mode.reason)}</span>
+    <article class="item">
+      <h3 class="item-head">
+        <span>{mode.authorDomain ?? 'No author domain'}</span>{' '}
+        <ResultState result={mode.result} reason={mode.reason} />
       </h3>
       {mode.perDomain && (
         // DMARC-3: the mode result above comes from the deciding domain.
@@ -46,31 +49,7 @@ function Mode({ mode }: { mode: DmarcModeResult }) {
           ))}
         </ul>
       )}
-      {mode.record !== undefined && (
-        <p>
-          Record at _dmarc.{mode.recordAt}: <code>{mode.record}</code>
-        </p>
-      )}
-      {mode.orgDomain !== undefined && (
-        <p>
-          Organizational domain: {mode.orgDomain} ({mode.orgDomainRule}
-          {mode.pslVersion !== undefined && `; list ${mode.pslVersion}`})
-        </p>
-      )}
-      {mode.policy !== undefined && (
-        <p>
-          Policy: {mode.policy} ({mode.policySource}
-          {mode.testing && mode.declaredPolicy !== mode.policy && ', lowered by t=y'})
-        </p>
-      )}
-      {mode.disposition !== undefined && (
-        <p>
-          Disposition:{' '}
-          {mode.dispositions
-            ? mode.dispositions.map((d) => `${d.disposition} (${d.weight}%)`).join(', ')
-            : mode.disposition}
-        </p>
-      )}
+      <Facts mode={mode} />
       <FindingList findings={mode.findings} />
       {mode.alignment.length > 0 && (
         <TableScroll label="Alignment">
@@ -102,17 +81,57 @@ function Mode({ mode }: { mode: DmarcModeResult }) {
           </table>
         </TableScroll>
       )}
-      {mode.queryIds.length > 0 && (
-        <p>
-          DNS queries:{' '}
-          {mode.queryIds.map((id, i) => [
-            i > 0 && ', ',
-            <a key={id} href={`#dns-${id}`}>
-              {id}
-            </a>,
-          ])}
-        </p>
-      )}
     </article>
+  );
+}
+
+/** The record, how the domain and the policy were chosen, and the outcome, as name-value pairs. */
+function Facts({ mode }: { mode: DmarcModeResult }) {
+  const facts: [string, ComponentChildren][] = [];
+  if (mode.record !== undefined) {
+    facts.push([
+      'Record',
+      <>
+        <code>{mode.record}</code> at _dmarc.{mode.recordAt}
+      </>,
+    ]);
+  }
+  if (mode.orgDomain !== undefined) {
+    const list = mode.pslVersion === undefined ? '' : `; list ${mode.pslVersion}`;
+    facts.push(['Organizational domain', `${mode.orgDomain} (${mode.orgDomainRule}${list})`]);
+  }
+  if (mode.policy !== undefined) {
+    const lowered = mode.testing && mode.declaredPolicy !== mode.policy ? ', lowered by t=y' : '';
+    facts.push(['Policy', `${mode.policy} (${mode.policySource}${lowered})`]);
+  }
+  if (mode.disposition !== undefined) {
+    facts.push([
+      'Disposition',
+      mode.dispositions
+        ? mode.dispositions.map((d) => `${d.disposition} (${d.weight}%)`).join(', ')
+        : mode.disposition,
+    ]);
+  }
+  if (mode.queryIds.length > 0) {
+    facts.push([
+      'DNS queries',
+      mode.queryIds.map((id, i) => [
+        i > 0 && ', ',
+        <a key={id} href={`#dns-${id}`}>
+          DNS {id}
+        </a>,
+      ]),
+    ]);
+  }
+  if (facts.length === 0) return null;
+  return (
+    <dl>
+      {facts.map(([name, value]) => (
+        <Fragment key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </Fragment>
+      ))}
+    </dl>
   );
 }
