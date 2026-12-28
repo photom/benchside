@@ -29,9 +29,9 @@
     "happy-dom": "21.0.4",
     "jsdom": "31.3.0",
     "mermaid": "12.4.1",
-    "playwright": "1.66.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }
